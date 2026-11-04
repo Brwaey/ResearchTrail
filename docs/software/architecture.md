@@ -2,7 +2,7 @@
 
 更新日期：2026-11-04 · 对应 M1–M5-A 已实现代码
 
-[返回项目](../../README.md) · [原型页面图](../../汇报材料/原型页面图.md) · [完整数据与接口约定](../ARCHITECTURE.md) · [开发与验证记录](../DEVELOPMENT_PROGRESS.md)
+[返回项目](../../README.md) · [原型设计与页面图](prototype/) · [完整数据与接口约定](../ARCHITECTURE.md) · [开发与验证记录](../DEVELOPMENT_PROGRESS.md)
 
 研迹面向使用生成式 AI 辅助科研的研究生，将科研记录、研究关系、个人成长与后续行动连接起来。系统采用 **React 前端 + FastAPI 后端 + SQLite 本地文件**，模型能力通过用户配置的兼容 API 接入。
 

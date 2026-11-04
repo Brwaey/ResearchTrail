@@ -4,7 +4,7 @@
 
 [返回 README](../README.md) · [功能规格](requirements/functional_specification.md) · [问题定义与产品描述](requirements/problem_definition.md) · [功能全景与操作指南](FEATURE_GUIDE.md) · [全局架构与数据流](ARCHITECTURE.md) · [查看开发进度](DEVELOPMENT_PROGRESS.md)
 
-课堂原型与技术方案展示入口：[开发页面图](../汇报材料/原型页面图.md) · [六层技术架构](software/architecture.md)。
+课堂原型与技术方案展示入口：[原型设计与页面图](software/prototype/) · [六层技术架构](software/architecture.md)。
 
 本文档定义研迹的产品目标、功能范围与实现约定。开发任务的完成情况统一记录在开发进度文档中；本文档中的功能描述不代表功能已经上线。
 

@@ -3,7 +3,7 @@
 方括号内容是操作提示，不读出。正文可以照读，建议按自己的语速排练。
 
 0:00—0:15 开场
-[打开“页面展示.html”或 GitHub 上的“原型页面图.md”，停在第 1 张图。]
+[打开 docs/software/prototype/index.html，或 GitHub 原型目录，停在第 1 张图。]
 老师、同学们好。我们的项目叫研迹，面向使用生成式 AI 辅助科研的研究生。我们希望帮助用户看清自己的尝试、判断与成长。下面直接用已开发的页面图展示一次未达预期的实验。
 
 0:15—0:40 图 1 科研记录
@@ -47,7 +47,7 @@
 目前主要功能代码已齐备，已有自动化回归记录。真实模型质量、手工与可用性验证仍待完成，接下来由组员按测试文档继续验收。谢谢。
 
 备用操作
-本地 HTML 是图片查看器，图内应用按钮不可点击；左右键切图，F 进入全屏，可点击“放大原图”查看细节。
+docs/software/prototype/index.html 是本地图片查看器，图内应用按钮不可点击；左右键切图，F 进入全屏，可点击“放大原图”查看细节。
 GitHub 架构地址：https://github.com/Brwaey/ResearchTrail/blob/main/docs/software/architecture.md
-GitHub 图片入口：https://github.com/Brwaey/ResearchTrail/blob/main/汇报材料/原型页面图.md
+GitHub 图片入口：https://github.com/Brwaey/ResearchTrail/tree/main/docs/software/prototype
 演示采用虚构材料。原 PPT、视频与旧逐页稿保留备用，以本稿和老师最新要求为准。
