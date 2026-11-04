@@ -11,8 +11,8 @@
 4. 也可以直接使用“原型页面图.md”的 GitHub 渲染页面，滚动展示六张图。
 
 GitHub 入口
-https://github.com/Brwaey/EduToyProject/blob/main/docs/software/architecture.md
-https://github.com/Brwaey/EduToyProject/blob/main/汇报材料/原型页面图.md
+https://github.com/Brwaey/ResearchTrail/blob/main/docs/software/architecture.md
+https://github.com/Brwaey/ResearchTrail/blob/main/汇报材料/原型页面图.md
 
 离线备用
 本地页面展示需保留 HTML 与“功能截图”文件夹的相对位置。图片来自实际应用与虚构演示材料，图内按钮不可操作。

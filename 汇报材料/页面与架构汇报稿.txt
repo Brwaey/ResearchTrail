@@ -48,6 +48,6 @@
 
 备用操作
 本地 HTML 是图片查看器，图内应用按钮不可点击；左右键切图，F 进入全屏，可点击“放大原图”查看细节。
-GitHub 架构地址：https://github.com/Brwaey/EduToyProject/blob/main/docs/software/architecture.md
-GitHub 图片入口：https://github.com/Brwaey/EduToyProject/blob/main/汇报材料/原型页面图.md
+GitHub 架构地址：https://github.com/Brwaey/ResearchTrail/blob/main/docs/software/architecture.md
+GitHub 图片入口：https://github.com/Brwaey/ResearchTrail/blob/main/汇报材料/原型页面图.md
 演示采用虚构材料。原 PPT、视频与旧逐页稿保留备用，以本稿和老师最新要求为准。
