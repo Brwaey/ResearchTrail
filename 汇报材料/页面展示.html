@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>研迹 · 开发页面图</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#172922;color:#fff;font:16px system-ui,-apple-system,"PingFang SC",sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+    header{flex-shrink:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px}h1{font-size:17px;margin:0 auto 0 0}button,select,a{font:inherit}button,select{border:1px solid #a0b7ac;border-radius:4px;background:#fff;color:#172922;padding:6px 10px;cursor:pointer}button:disabled{opacity:.4;cursor:default}a{color:#ddede4}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f4bf69;outline-offset:3px}
+    main{height:calc(100vh - 116px);flex:1 1 0;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:#f6f8f4}img{display:block;max-width:100%;max-height:100%;object-fit:contain}main.zoom{display:block}main.zoom img{max-width:none;max-height:none;width:1440px;height:auto}footer{flex-shrink:0;min-height:56px;padding:8px 18px;display:flex;flex-direction:column;gap:3px}#caption{font-size:15px}#hint{font-size:12px;color:#bfd0c7}body:fullscreen main{height:calc(100vh - 116px)}
+    @media(max-width:700px){header{gap:6px;padding:8px}h1{width:100%}main{height:calc(100vh - 180px)}#caption{font-size:13px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>研迹 · 开发页面图</h1>
+    <button id="prev" type="button" aria-label="上一张">←</button>
+    <select id="choose" aria-label="选择展示页面"></select>
+    <button id="next" type="button" aria-label="下一张">→</button>
+    <button id="zoom" type="button" aria-pressed="false">放大原图</button>
+    <button id="full" type="button">全屏</button>
+    <a href="https://github.com/Brwaey/EduToyProject/blob/main/docs/software/architecture.md" target="_blank" rel="noopener">技术架构文档 ↗</a>
+  </header>
+  <main id="viewport"><img id="screen" alt="" draggable="false"></main>
+  <footer><div id="caption" aria-live="polite"></div><div id="hint">实际开发界面 · 虚构演示材料 · 静态截图，图内按钮不可操作 · ← / → 切图，F 全屏</div></footer>
+  <script>
+    const pages=[
+      ["科研记录","01_科研记录.png","工作状态与结果判断分开；原文和修改历史独立保存。"],
+      ["跨项目研究地图","02b_跨项目地图.png","研究问题、尝试、发现与另一项目的方向通过明确关系连接。"],
+      ["发现与固定依据","02c_发现与证据.png","注明适用条件和不确定性，引用当时的固定版本。"],
+      ["本人贡献","03_本人贡献.png","本人、AI 和组员的参与分别记录；已附材料仍需用户判断。"],
+      ["理解变化","04_理解变化.png","对照前后理解，保留触发材料与下一步验证想法。"],
+      ["下一步行动","06_行动与来源.png","用户确认创建行动，保留成长来源、目标和完成标准。"]
+    ];
+    const byId=id=>document.getElementById(id);
+    let current=0;
+    pages.forEach((page,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i+1} / ${pages.length} ${page[0]}`;byId('choose').append(o)});
+    function show(i){
+      current=Math.max(0,Math.min(pages.length-1,i));
+      const p=pages[current];byId('screen').src=encodeURI('功能截图/'+p[1]);byId('screen').alt='研迹实际开发页面：'+p[0];byId('choose').value=current;byId('caption').textContent=p[2];byId('prev').disabled=current===0;byId('next').disabled=current===pages.length-1;byId('viewport').classList.remove('zoom');byId('viewport').scrollTo(0,0);byId('zoom').textContent='放大原图';byId('zoom').setAttribute('aria-pressed','false');
+    }
+    async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{byId('hint').textContent='浏览器未允许全屏，可使用浏览器菜单进入全屏；左右键仍可切图。'}}
+    byId('prev').onclick=()=>show(current-1);byId('next').onclick=()=>show(current+1);byId('choose').onchange=e=>show(Number(e.target.value));byId('full').onclick=fullscreen;
+    byId('zoom').onclick=()=>{const z=byId('viewport').classList.toggle('zoom');byId('zoom').textContent=z?'适应窗口':'放大原图';byId('zoom').setAttribute('aria-pressed',String(z))};
+    document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();show(current+1)}if(e.key==='ArrowLeft'){e.preventDefault();show(current-1)}if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
+    byId('screen').onerror=()=>{byId('hint').textContent='图片未找到：请保留本 HTML 与“功能截图”文件夹的相对位置。'};
+    show(0);
+  </script>
+</body>
+</html>

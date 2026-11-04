@@ -1,0 +1,23 @@
+研迹课程汇报材料（按 2026-11-04 最新通知）
+
+当前展示方式
+老师要求不做 PPT。原型直接展示已开发页面图；技术架构直接打开 GitHub 的 docs/software/architecture.md。
+暂沿用此前通知的时长：原型 3 分钟，技术架构 2 分钟。
+
+建议使用
+1. 双击“页面展示.html”，用浏览器打开。本文件只显示真实页面截图，不需要启动应用或模型。左右方向键切换六张图，F 全屏；“放大原图”可查看细节。
+2. 按“页面与架构汇报稿.docx”或同名 txt 解说。方括号为操作提示，不读出。
+3. 第 3 分钟点击查看器上方“技术架构文档”，直接展示 GitHub 文档的系统图、六层选型和 AI 数据流。
+4. 也可以直接使用“原型页面图.md”的 GitHub 渲染页面，滚动展示六张图。
+
+GitHub 入口
+https://github.com/Brwaey/EduToyProject/blob/main/docs/software/architecture.md
+https://github.com/Brwaey/EduToyProject/blob/main/汇报材料/原型页面图.md
+
+离线备用
+本地页面展示需保留 HTML 与“功能截图”文件夹的相对位置。图片来自实际应用与虚构演示材料，图内按钮不可操作。
+架构文档本地位于项目 docs/software/architecture.md，可用 IDE 的 Markdown 预览打开；课堂首选 GitHub 页面。
+原 PPTX（含内嵌视频）、90 秒视频、字幕及旧逐页讲稿保留备用，不作为本次新要求的主展示材料。
+
+说明
+这次仅调整汇报资料和文档，没有新增应用功能或执行完整功能验收。真实模型质量、手工与可用性验证仍待完成。

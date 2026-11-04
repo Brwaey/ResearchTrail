@@ -12,6 +12,8 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| [课堂技术架构](docs/software/architecture.md) | **课堂技术展示入口**：系统结构、六层实际技术选型、AI 数据流与人工确认边界 |
+| [原型页面图](汇报材料/原型页面图.md) | 六张实际开发页面图；本地可打开 `汇报材料/页面展示.html`，讲稿见同目录 |
 | [功能全景与操作指南](docs/FEATURE_GUIDE.md) | **组员上手先读**：按实际页面讲解全部功能、操作与限制，附完整体验路线和对应测试用例 |
 | [问题定义与产品描述](docs/requirements/problem_definition.md) | 5W1H 问题定义、目标用户、产品能力、使用边界与验证假设 |
 | [软件系统功能规格说明书](docs/requirements/functional_specification.md) | 系统角色、细化功能树、AI 工作流、领域模型与验收追溯 |

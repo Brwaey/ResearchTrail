@@ -4,6 +4,8 @@
 
 [项目入口](../README.md) · [功能规格](requirements/functional_specification.md) · [功能指南](FEATURE_GUIDE.md) · [产品说明](PROJECT_OVERVIEW.md) · [进度记录](DEVELOPMENT_PROGRESS.md) · [功能测试](FUNCTIONAL_TESTS.md)
 
+课堂展示用的系统图与六层选型见 [软件技术架构](software/architecture.md)。
+
 本文档是跨模块技术约定的统一来源。产品含义见项目说明，实际验证结果见进度记录。每次接口、数据结构或事务行为变化都必须同步本文件。
 
 对应的测试步骤、边界与异常见功能测试文档；技术约定变化时同步修订相关用例。功能实现与测试执行分别记录，尚未运行的验证保持未执行。
@@ -75,7 +77,7 @@ erDiagram
 
 UUID 使用字符串，时间以 UTC 保存并通过带时区的 ISO 8601 输出，快照采用通用 JSON。工作状态为 `planned/in_progress/blocked/paused/finished`；结果判断为 `none/inconclusive/unsupported/preliminary/not_applicable`；类型为 `note/paper/experiment/ai/idea`。
 
-M2 新增研究内容、节点、关系、固定证据、行动、复盘、布局与修订表。M3 已增加 AIConfig/AITask/AITaskInput/AISuggestion/AISuggestionEvent；未来 Contribution/Skill/GrowthEntry 不创建空表，按对应里程碑迁移；继续沿用固定版本引用和显式确认。
+M2 新增研究内容、节点、关系、固定证据、行动、复盘、布局与修订表。M3 已增加 AIConfig/AITask/AITaskInput/AISuggestion/AISuggestionEvent；M4 已加入 Contribution、AbilityTag、GrowthEntry 等对象，M5-A 已扩展规划 AI 与采纳引用，详见第 11、12 节；继续沿用固定版本引用和显式确认。
 
 ## 4. 存储生命周期
 
@@ -87,7 +89,7 @@ M2 新增研究内容、节点、关系、固定证据、行动、复盘、布�
 - 数据目录、数据库/日志/备份、虚拟环境、环境文件均不进入 Git。
 - 测试使用独立临时文件与真实迁移，不读取或清空日常数据库。
 
-`backend/run.py` 是统一启动入口。初始表结构版本为 `0001_m1`；迁移环境启用 `render_as_batch=True`，未来 SQLite 结构变更使用 Alembic 批处理。就绪接口动态读取 Alembic 当前 head，与数据库 `alembic_version` 比较；目前 head 为 `0002_m2`。备份命令和停服恢复步骤见 README。
+`backend/run.py` 是统一启动入口。初始表结构版本为 `0001_m1`；迁移环境启用 `render_as_batch=True`，未来 SQLite 结构变更使用 Alembic 批处理。就绪接口动态读取 Alembic 当前 head，与数据库 `alembic_version` 比较；目前 head 为 `0005_m5a`。备份命令和停服恢复步骤见 README。
 
 ## 5. 写入、版本和幂等
 
@@ -152,7 +154,7 @@ AI 任务仅能读取当前用户选择并有权访问的材料，固定输入�
 
 ## 8. 开发与验证原则
 
-先实现后端事务与隔离，再接入中文界面；所有展示来自真实接口。M2 开放手动地图和下一步；“我的成长”仍标注待开发。验证覆盖多账号、幂等、版本冲突、事务回滚、外键、锁超时、历史、导入与重启持久化。
+先实现后端事务与隔离，再接入中文界面；所有展示来自真实接口。M2 开放手动地图和下一步，M4 已开放“我的成长”，M5-A 补齐规划 AI 与业务导出。验证覆盖多账号、幂等、版本冲突、事务回滚、外键、锁超时、历史、导入与重启持久化。
 
 数据库方案由原建议 PostgreSQL 调整为用户指定的 SQLite 本地文件；Docker 及独立数据库服务已退出当前方案。具体测试数量和最终完成状态仅在开发进度文档中记录。
 
