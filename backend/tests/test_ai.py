@@ -1,4 +1,5 @@
 import json
+import logging
 import sqlite3
 import threading
 import time
@@ -19,6 +20,7 @@ from app.db import make_engine, migration_head
 from app.main import create_app
 from app.models_ai import AIConfig, AITask
 from app.schemas_ai import normalize_url
+from app.security import Problem
 from scripts.backup import backup
 
 P = "/api/v1/ai"
@@ -505,3 +507,50 @@ def test_clear_config_cancels_queue_and_monotonic_version(tmp_path, provider):
         again = configure(c, provider)
         assert again["version"] > empty["version"]
     assert not provider.calls
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_worker_logs_committed_status_without_configuration_or_material(
+    tmp_path, provider, caplog, failed
+):
+    marker = "private-research-marker"
+    settings = Settings(
+        db_path=str(tmp_path / "test.sqlite3"),
+        ai_key_path=str(tmp_path / "test.key"),
+        ai_worker_enabled=False,
+    )
+    app = create_app(settings)
+    with TestClient(app, headers={"Origin": ORIGIN}) as client:
+        register(client)
+        config = configure(client, provider, model="private-model-name")
+        record = create(client, body=marker)
+        task = submit(client, config, [selected(record)])
+        worker = app.state.ai_worker
+
+        with caplog.at_level(logging.INFO, logger="yanji.ai"):
+            assert worker.claim(task["id"]) is not None
+            if failed:
+                worker.finish(task["id"], error=Problem(502, "ai_timeout", marker))
+            else:
+                draft = {
+                    "fields": {
+                        "observations": {
+                            "value": marker,
+                            "citations": [{"material": "m001", "quote": marker, "occurrence": 1}],
+                        }
+                    }
+                }
+                worker.finish(task["id"], content=json.dumps(draft))
+
+        result = client.get(P + "/tasks/" + task["id"]).json()
+
+    events = [event for event in caplog.records if event.msg == "ai_task_status"]
+    terminal = "failed" if failed else "succeeded"
+    assert result["status"] == terminal
+    assert [event.task_status for event in events] == ["running", terminal]
+    assert all(
+        event.task_id == task["id"] and event.task_kind == "record_draft" for event in events
+    )
+    assert events[-1].error_code == ("ai_timeout" if failed else None)
+    for value in (marker, "test-secret-12345", "private-model-name", "127.0.0.1"):
+        assert value not in repr([vars(event) for event in events])

@@ -1,5 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
+from time import perf_counter
 from typing import Annotated
 from uuid import uuid4
 
@@ -27,6 +28,7 @@ from .security import (
 Db = Annotated[Session, Depends(db_session)]
 Who = Annotated[Identity, Depends(current_user)]
 log = logging.getLogger("yanji")
+_LOGGED_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "CONNECT"}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -42,12 +44,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.ai_worker = worker
         if settings.ai_worker_enabled:
             await worker.start()
+        log.info("service_started", extra={"worker_enabled": settings.ai_worker_enabled})
         try:
             yield
         finally:
             if settings.ai_worker_enabled:
                 await worker.stop()
             engine.dispose()
+            log.info("service_stopped")
 
     app = FastAPI(
         title="研迹 API",
@@ -64,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def error(request, status, code, message):
         request_id = getattr(request.state, "request_id", "")
+        request.state.error_code = code
         return JSONResponse(
             status_code=status,
             headers={
@@ -82,15 +87,39 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
+        started_at = perf_counter()
         request.state.request_id = str(uuid4())
-        if request.method not in ("GET", "HEAD", "OPTIONS"):
+        exception_type = None
+        try:
             origin = request.headers.get("origin", "").rstrip("/")
-            if origin not in settings.allowed_origins:
-                return error(request, 403, "origin_failed", "请求来源不被允许")
-        response = await call_next(request)
+            if (
+                request.method not in ("GET", "HEAD", "OPTIONS")
+                and origin not in settings.allowed_origins
+            ):
+                response = error(request, 403, "origin_failed", "请求来源不被允许")
+            else:
+                response = await call_next(request)
+        except Exception as exc:
+            exception_type = type(exc).__name__
+            response = error(request, 500, "internal_error", "服务暂时无法完成操作，请稍后重试")
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "no-store"
+
+        status = response.status_code
+        log.log(
+            logging.ERROR if status >= 500 else logging.WARNING if status >= 400 else logging.INFO,
+            "http_request",
+            extra={
+                "request_id": request.state.request_id,
+                "method": request.method if request.method in _LOGGED_METHODS else "OTHER",
+                "route": getattr(request.scope.get("route"), "path", "unmatched"),
+                "status_code": status,
+                "duration_ms": round((perf_counter() - started_at) * 1000, 2),
+                "error_code": getattr(request.state, "error_code", None),
+                "exception_type": exception_type,
+            },
+        )
         return response
 
     @app.exception_handler(Problem)
@@ -101,12 +130,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def http_handler(request, exc):
         code = "not_found" if exc.status_code == 404 else "http_error"
         return error(request, exc.status_code, code, str(exc.detail))
-
-    @app.exception_handler(Exception)
-    async def unexpected_handler(request, exc):
-        # Do not log submitted research material or credentials.
-        log.error("Unhandled %s request=%s", type(exc).__name__, request.state.request_id)
-        return error(request, 500, "internal_error", "服务暂时无法完成操作，请稍后重试")
 
     @app.exception_handler(RequestValidationError)
     @app.exception_handler(ValidationError)
@@ -131,7 +154,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "database_busy",
                 "数据库正在保存其他内容，请稍后重试，当前输入已保留",
             )
-        log.error("Database operation failed request=%s", request.state.request_id)
         return error(request, 503, "database_unavailable", "数据库暂不可用，请检查服务状态")
 
     @app.exception_handler(IntegrityError)

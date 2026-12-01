@@ -95,7 +95,7 @@ class AIWorker:
         def recover():
             with self.app.state.sessions() as db:
                 db.execute(text("BEGIN IMMEDIATE"))
-                db.execute(
+                recovered = db.execute(
                     update(AITask)
                     .where(AITask.status == "running")
                     .values(
@@ -106,6 +106,8 @@ class AIWorker:
                     )
                 )
                 db.commit()
+                if recovered.rowcount > 0:
+                    log.warning("ai_tasks_recovered", extra={"recovered_count": recovered.rowcount})
 
         await asyncio.to_thread(recover)
         self.dispatch = asyncio.create_task(self.loop())
@@ -161,7 +163,7 @@ class AIWorker:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                log.warning("AI dispatcher %s", type(exc).__name__)
+                log.warning("ai_dispatcher_error", extra={"exception_type": type(exc).__name__})
             await asyncio.sleep(0.2)
 
     def claim(self, task_id):
@@ -190,6 +192,7 @@ class AIWorker:
                 self.failure(task, e)
                 payload = None
             db.commit()
+            self._log_task_status(task)
             return payload
 
     @staticmethod
@@ -237,6 +240,20 @@ class AIWorker:
             if c and c.version == task.config_version and task.kind == "connection_test":
                 c.test_status = task.status
             db.commit()
+            self._log_task_status(task)
+
+    @staticmethod
+    def _log_task_status(task):
+        log.log(
+            logging.WARNING if task.status == "failed" else logging.INFO,
+            "ai_task_status",
+            extra={
+                "task_id": task.id,
+                "task_kind": task.kind,
+                "task_status": task.status,
+                "error_code": task.error_code,
+            },
+        )
 
     async def run(self, task_id):
         try:
@@ -255,7 +272,9 @@ class AIWorker:
             )
             raise
         except Exception as exc:
-            log.error("AI task %s failed: %s", task_id, type(exc).__name__)
+            log.error(
+                "ai_task_error", extra={"task_id": task_id, "exception_type": type(exc).__name__}
+            )
             await asyncio.to_thread(
                 self.finish,
                 task_id,

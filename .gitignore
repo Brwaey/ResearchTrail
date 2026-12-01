@@ -19,6 +19,7 @@ test-results/
 playwright-report/
 .cache/
 *.log
+*.log.[0-9]*
 *.tsbuildinfo
 .ruff_cache/
 *.key
