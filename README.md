@@ -1,12 +1,24 @@
-# EduToyProject · 研迹
+# ResearchTrail · 研迹
 
 **面向研究生的 AI 协作科研成长支持系统。**
 
 研迹围绕研究问题，将科研记录、尝试结果、个人判断、成长证据和下一步计划连接起来，帮助研究生回答：**我在探索什么、我贡献了什么、我学到了什么、接下来准备做什么。**
 
-这是“软件工程实践”课程的 5 人团队项目。“研迹”为暂定产品名称，仓库名称保留为 `EduToyProject`。
+这是“软件工程实践”课程的 5 人团队项目，源码见 [Brwaey/ResearchTrail](https://github.com/Brwaey/ResearchTrail)。
 
-> **M5-A 功能实现完成，待集中验证：新增 AI 行动建议、周复盘辅助整理与 JSON/Markdown 业务导出。** M1–M3 的历史自动化结果保留，真实模型验收仍待完成。本轮仅进行工程检查，未运行功能测试、真实模型或日常数据库升级。使用 SQLite，无需 Docker。实际检查及同步状态见[开发进度](docs/DEVELOPMENT_PROGRESS.md)。
+> 当前实现范围为 M1–M5-A，包括 AI 行动建议、周复盘辅助整理和 JSON/Markdown 业务导出。开发与验收状态见[开发进度](docs/DEVELOPMENT_PROGRESS.md)，每批实测及环境见[功能测试文档](docs/FUNCTIONAL_TESTS.md)。默认使用本地 SQLite，无需 Docker 或数据库服务器。
+
+首次上手从[本地安装与启动](#本地安装与启动)和[功能指南](docs/FEATURE_GUIDE.md)开始。接手开发可先看下表定位页面、接口与业务逻辑，再查[逐文件代码指南](docs/CODE_GUIDE.md)。
+
+| 核心模块 | 界面入口 | 后端入口与业务逻辑 |
+| --- | --- | --- |
+| 账号、项目与科研记录 | [账号](frontend/src/auth.tsx)、[项目](frontend/src/projects.tsx)、[科研记录](frontend/src/records.tsx) | [账号、项目与记录 API](backend/app/api_m1.py)、[会话](backend/app/security.py)、[记录与来源版本](backend/app/records.py) |
+| 研究地图、行动与复盘 | [地图](frontend/src/map.tsx)、[研究对象](frontend/src/research.tsx)、[下一步](frontend/src/planning.tsx) | [地图与规划 API](backend/app/api_m2.py)、[写入命令](backend/app/m2_commands.py)、[查询与图谱](backend/app/m2_queries.py) |
+| 贡献及成长 | [我的成长](frontend/src/growth-page.tsx) | [成长 API](backend/app/api_growth.py)、[成长写入](backend/app/growth_commands.py)、[证据与版本](backend/app/growth_data.py) |
+| AI 选材、执行与核对 | [模型设置](frontend/src/ai-settings.tsx)、[AI 整理](frontend/src/ai-create.tsx)、[AI 收件箱](frontend/src/ai-inbox.tsx) | [AI API](backend/app/api_ai.py)、[任务与采纳](backend/app/ai_commands.py)、[模型调用与队列](backend/app/ai_worker.py) |
+| 数据导出 | [数据导出页](frontend/src/export-page.tsx) | [预览与下载 API](backend/app/api_exports.py)、[导出范围和格式](backend/app/export_data.py) |
+
+前端由 [React/Vite 入口](frontend/src/main.tsx)挂载，经过[路由与会话壳层](frontend/src/shell.tsx)和[请求封装](frontend/src/api.ts)访问 FastAPI 的 `/api/v1`。后端由 [run.py](backend/run.py)启动，在[应用工厂](backend/app/main.py)组装路由与服务，并通过[数据库层](backend/app/db.py)管理 SQLite 连接和 Alembic 迁移。AI 任务固定用户选中的材料，模型结果经结构与引用校验后进入收件箱，由用户确认后才写入正式业务对象。
 
 ## 文档入口
 
@@ -15,6 +27,7 @@
 | [课堂技术架构](docs/software/architecture.md) | **课堂技术展示入口**：系统结构、六层实际技术选型、AI 数据流与人工确认边界 |
 | [原型设计与页面图](docs/software/prototype/) | 六张实际开发页面图；本地打开 `docs/software/prototype/index.html`，讲稿位于 `汇报材料/` |
 | [功能全景与操作指南](docs/FEATURE_GUIDE.md) | **组员上手先读**：按实际页面讲解全部功能、操作与限制，附完整体验路线和对应测试用例 |
+| [代码与模块指南](docs/CODE_GUIDE.md) | 核心模块调用路径，以及前后端源码、配置、迁移、运维脚本与测试逐文件索引 |
 | [问题定义与产品描述](docs/requirements/problem_definition.md) | 5W1H 问题定义、目标用户、产品能力、使用边界与验证假设 |
 | [软件系统功能规格说明书](docs/requirements/functional_specification.md) | 系统角色、细化功能树、AI 工作流、领域模型与验收追溯 |
 | [文献阅读报告（正式版）](docs/algorithm/research.md) | 基于本地 PDF 精读三篇文献，分析方法、算法、实验与局限，并结合实际代码讨论设计和评价；[课堂讲稿](docs/algorithm/research-presentation.md)单独控制在 10–15 分钟 |
@@ -54,17 +67,40 @@
 
 ## 本地安装与启动
 
-已验证环境：**Python 3.12、Node.js 24、npm**。以下命令使用 macOS/Linux shell，从仓库根目录执行。
+准备 **Git、Python 3.12、Node.js 24 和 npm**。已有项目目录时直接在该目录安装依赖，可跳过克隆。
+
+### Windows（PowerShell）
+
+```powershell
+git clone https://github.com/Brwaey/ResearchTrail.git
+Set-Location ResearchTrail
+py -3.12 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd --prefix frontend ci
+```
+
+如果没有 `py` 启动器，可先用 `python --version` 确认解释器为 3.12，再用 `python -m venv backend/.venv`。
+
+打开两个 PowerShell 窗口，在仓库根目录分别启动后端和前端。
+
+```powershell
+# 第一个窗口
+.\backend\.venv\Scripts\python.exe backend/run.py
+# 第二个窗口
+npm.cmd --prefix frontend run dev -- --strictPort
+```
+
+### macOS / Linux
 
 ```bash
-git clone https://github.com/Brwaey/EduToyProject.git
-cd EduToyProject
+git clone https://github.com/Brwaey/ResearchTrail.git
+cd ResearchTrail
 python3.12 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements.txt
 npm --prefix frontend ci
 ```
 
-如果本机 `python3` 已是 3.12，可用它代替 `python3.12`。Windows 的虚拟环境入口位于 `backend\.venv\Scripts\python.exe`，其余配置相同。
+如果本机 `python3` 已是 3.12，可用它代替 `python3.12`。
 
 在第一个终端启动后端：
 
@@ -77,6 +113,8 @@ backend/.venv/bin/python backend/run.py
 ```bash
 npm --prefix frontend run dev -- --strictPort
 ```
+
+### 打开应用
 
 打开 **<http://127.0.0.1:5173>**，创建自己的账号。后端默认位于 `127.0.0.1:8000`。首次启动会自动创建目录和 SQLite 数据库、执行 Alembic 迁移；后续启动保留数据并应用新迁移。迁移失败会停止启动并报告原因。
 
@@ -97,6 +135,8 @@ npm --prefix frontend run dev -- --strictPort
 | `EDUTOY_ORIGINS` | 本地 5173 / 4173 的 localhost 与 127.0.0.1 来源，逗号分隔 |
 | `EDUTOY_AI_KEY_PATH` | `data/ai-master.key`，模型 Key 的本地主密钥文件，首次配置模型时自动生成 |
 | `EDUTOY_SECURE_COOKIE` | `false`；HTTPS 部署时设置为 `true` |
+| `EDUTOY_LOG_LEVEL` | 默认 `INFO`，可选 `DEBUG`、`INFO`、`WARNING`、`ERROR`、`CRITICAL` |
+| `EDUTOY_LOG_PATH` | 默认 `data/logs/yanji.log`，相对路径从仓库根目录解析。在 `.env` 中设置 `EDUTOY_LOG_PATH=` 可仅输出到终端。 |
 
 前端 `/api` 请求由 Vite 代理到后端。若修改后端端口，启动 Vite 时同时指定目标，例如：
 
@@ -104,7 +144,20 @@ npm --prefix frontend run dev -- --strictPort
 EDUTOY_API_TARGET=http://127.0.0.1:8002 npm --prefix frontend run dev -- --strictPort
 ```
 
+PowerShell 对应写法如下。
+
+```powershell
+$env:EDUTOY_API_TARGET = 'http://127.0.0.1:8002'
+npm.cmd --prefix frontend run dev -- --strictPort
+```
+
 修改前端地址或端口时也要更新后端 `EDUTOY_ORIGINS`。默认仅供本机运行；生产托管与公网部署属于后续交付工作。
+
+### 查看运行日志
+
+通过 `backend/run.py` 启动时，应用事件默认按 JSON Lines 写到终端标准错误和 `data/logs/yanji.log`。单个日志文件达到 5 MiB 时轮换，最多保留 3 个备份。启动入口关闭 Uvicorn 的默认访问日志，应用会记录启停、HTTP 请求、AI 任务状态及重启恢复摘要。
+
+排查一次请求时，在浏览器网络面板或错误响应中找到请求 ID。用响应头 `X-Request-ID` 的值在日志中找到对应的 `http_request` 行。可核对请求方法、路由模板、状态码、用时与错误码。日志只保留诊断所需的元数据，不包含密钥、提交内容、原始网址或异常原文。
 
 ## 数据位置与备份恢复
 
@@ -115,6 +168,8 @@ EDUTOY_API_TARGET=http://127.0.0.1:8002 npm --prefix frontend run dev -- --stric
 ```bash
 backend/.venv/bin/python backend/scripts/backup.py backups/yanji-2026-10-02.sqlite3
 ```
+
+PowerShell 中可用 `.\backend\.venv\Scripts\python.exe backend/scripts/backup.py backups/yanji-2026-10-02.sqlite3`。
 
 恢复步骤：
 
@@ -213,7 +268,9 @@ JSON `format_version` 为 `yanji.business.v1`，包含 `exported_at`、`selectio
 
 ## 开发检查
 
-完整功能用例、隔离测试环境、真实模型人工核对和执行记录模板见[功能测试文档](docs/FUNCTIONAL_TESTS.md)。当前按用户安排先继续开发，测试留到后续集中执行；以下为届时使用的命令。历史已通过结果不代表新增功能已验收。
+完整功能用例、隔离测试环境、真实模型人工核对和执行记录见[功能测试文档](docs/FUNCTIONAL_TESTS.md)。下列命令用于本地检查。各批次的验证范围以实际执行记录为准。
+
+[GitHub Actions CI](.github/workflows/ci.yml) 在推送到 `main`、向 `main` 发起或更新拉取请求时运行，也可手动触发。后端检查锁定依赖、Ruff 检查与格式，并运行 pytest。前端用锁定依赖执行类型检查和生产构建，再用 Playwright/Chromium 测试桌面和手机尺寸。浏览器测试使用本机模拟模型、独立 SQLite 数据库和测试主密钥。
 
 后端（在 `backend/` 内执行）：
 
@@ -240,6 +297,14 @@ npm run test:e2e
 
 API 以 FastAPI OpenAPI 为准。修改接口后运行 `generate:api`，同步 `backend/openapi.json` 与 `frontend/src/api.generated.ts`。Python 依赖约束位于 `requirements.in`，锁定安装结果位于 `requirements.txt`；npm 使用 `package-lock.json`。
 
+Windows 可在 `backend/` 内使用 `.\.venv\Scripts\python.exe -m pytest -q` 和 `.\.venv\Scripts\ruff.exe` 执行检查，前端命令使用 `npm.cmd`。现有 `generate:api` 使用 POSIX 虚拟环境路径。在 PowerShell 的 `frontend/` 目录可按相同步骤更新契约。
+
+```powershell
+..\backend\.venv\Scripts\python.exe ..\backend\scripts\export_openapi.py
+npx.cmd --no-install openapi-typescript ../backend/openapi.json -o src/api.generated.ts
+npx.cmd --no-install prettier --write src/api.generated.ts
+```
+
 修改数据模型后，从仓库根目录生成迁移，并审查生成的批处理和数据保留逻辑：
 
 ```bash
@@ -251,9 +316,10 @@ backend/.venv/bin/alembic -c backend/alembic.ini revision --autogenerate -m "des
 ## 仓库结构
 
 ```text
-EduToyProject/
+ResearchTrail/
 ├── README.md
 ├── .env.example
+├── .github/workflows/ci.yml # 自动执行后端检查和前端浏览器测试
 ├── docs/                    # 产品说明、全局架构、开发进度
 ├── backend/
 │   ├── app/                 # API、认证、模型、事务服务与配置
@@ -269,6 +335,8 @@ EduToyProject/
 │   └── package.json
 └── data/                    # 首次运行生成，不进入 Git
 ```
+
+[逐文件代码指南](docs/CODE_GUIDE.md)列出源文件、生成文件、配置、迁移与测试的职责和维护入口。
 
 ## 后续目标与协作
 
