@@ -522,3 +522,9 @@ pytest、Playwright、模拟 HTTP 功能测试、真实模型、迁移实测与�
 - GitHub Actions 在推送到 `main`、向 `main` 发起或更新拉取请求、手动触发时执行。后端检查依赖和 Ruff，通过 pytest 验证。前端锁定安装依赖、运行类型检查和构建，并以桌面和移动尺寸运行 Playwright。
 - README 收录 Windows 启动和日志排查步骤，[代码指南](CODE_GUIDE.md)说明核心模块、文件职责和请求流转。
 - 本地验证：Ruff 检查和格式通过，后端 94 项测试通过，包含 8 项新增日志用例。前端类型检查和生产构建通过，Playwright 桌面和移动共 26 项测试通过。使用隔离的测试数据与本地模拟模型。
+
+## 2026-12-09 · 合并日志与 CI 分支并加入 AI 护栏
+
+- 将 `codex/logging-ci-docs` 合入独立工作区中的 `main`，合并提交为 `d3de02c`。
+- 调用前检查任务说明和所选文本。模型输出若包含工具调用、重复 JSON 键或非有限数，任务失败。通过护栏的结构化数据继续校验字段、对象和固定来源引用，交由用户确认后采纳。输入和输出分别检查的做法参考 [TCMRxAgent 护栏实现](https://github.com/bettermorn/TCMRxAgent/blob/8f75efc3e385b169db7269b228e9daf2598fe2c4/agent/tcmagent/core/guardrails.py)。
+- Windows 后端全量 pytest 102 项通过，含 8 个新增护栏变体。Ruff 检查及格式通过。真实模型、浏览器及手工验收留待测试，详见 [RUN-WIN-20261209-01](FUNCTIONAL_TESTS.md#run-win-20261209-01)。

@@ -119,6 +119,12 @@ class Handler(BaseHTTPRequestHandler):
             content = json.dumps(content, ensure_ascii=False)
         if model == "invalid":
             content = "not valid JSON"
+        elif model == "duplicate-keys":
+            content = '{"fields":{},"fields":{}}'
+        elif model == "non-finite":
+            content = '{"fields":{},"questions":[NaN]}'
+        elif model == "fenced-json":
+            content = f"```json\r\n{content}\r\n```"
         result = {
             "choices": [
                 {
@@ -128,6 +134,8 @@ class Handler(BaseHTTPRequestHandler):
             ],
             "usage": {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30},
         }
+        if model == "tool-call":
+            result["choices"][0]["message"]["tool_calls"] = [{"id": "fixture-call"}]
         raw = (
             b"not JSON"
             if model == "bad-response"

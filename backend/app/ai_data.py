@@ -4,6 +4,7 @@ import json
 
 from sqlalchemy import select
 
+from .ai_guardrails import parse_output
 from .ai_materials import content as material_content
 from .ai_materials import projection as inputs_view
 from .ai_materials import selection_rows
@@ -177,10 +178,7 @@ def validate_relation(db, rows, candidate):
 
 def validate_output(db, task, text):
     rows = input_rows(db, task.id)
-    text = text.strip()
-    if text.startswith("```json\n") and text.endswith("```"):
-        text = text[8:-3].strip()
-    raw = json.loads(text)
+    raw = parse_output(text)
     if task.kind in ("action_candidates", "reflection_draft"):
         from .ai_planning import validate_output as validate_planning
 

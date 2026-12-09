@@ -10,6 +10,7 @@ from sqlalchemy import select, text, update
 
 from .ai_credentials import decrypt
 from .ai_data import input_rows, inputs_view, validate_output
+from .ai_guardrails import check_input, model_text
 from .ai_prompts import messages
 from .db import now
 from .models_ai import AIConfig, AISuggestion, AITask
@@ -52,14 +53,7 @@ async def request_model(endpoint, model, key, msgs, timeout):
                         if len(data) > 1048576:
                             raise Problem(502, "ai_response_too_large", "模型响应超过 1 MiB")
         result = json.loads(data)
-        choice = result["choices"][0]
-        if choice.get("finish_reason") in ("length", "content_filter") or choice["message"].get(
-            "refusal"
-        ):
-            raise Problem(502, "ai_incomplete_output", "模型拒绝回答或输出被截断，请调整材料后重试")
-        content = choice["message"].get("content")
-        if not isinstance(content, str) or not content.strip():
-            raise Problem(502, "ai_empty_output", "模型未返回可用文本")
+        content = model_text(result["choices"][0])
         raw_usage = result.get("usage")
         usage = (
             {
@@ -78,7 +72,7 @@ async def request_model(endpoint, model, key, msgs, timeout):
         raise Problem(502, "ai_timeout", "模型请求超时，可缩小材料范围后手动重试") from None
     except httpx.HTTPError:
         raise Problem(502, "ai_connection_failed", "无法连接模型服务，请检查地址与网络") from None
-    except (ValueError, KeyError, IndexError, TypeError):
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError):
         raise Problem(
             502, "ai_invalid_response", "模型服务未返回兼容的 Chat Completions 响应"
         ) from None
@@ -180,11 +174,14 @@ class AIWorker:
                 inputs = inputs_view(db, task.owner_id, input_rows(db, task.id))
                 if any(o["deleted"] or o["archived"] for o in inputs["objects"]):
                     raise Problem(409, "ai_input_unavailable", "输入对象已删除或归档，请恢复后重试")
+                parameters = task.parameters or {}
+                if task.kind != "connection_test":
+                    check_input(inputs, parameters, key)
                 payload = (
                     task.endpoint,
                     task.model,
                     key,
-                    messages(task.kind, inputs, task.parameters or {}),
+                    messages(task.kind, inputs, parameters),
                 )
                 task.status = "running"
                 task.started_at = now()

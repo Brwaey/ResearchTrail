@@ -287,6 +287,8 @@ API 用例可从测试界面的网络面板取得请求结构，或使用已有 
 | FT-INPUT-004 / P0 | 模拟返回材料编号＋重复片段的第 1/2 次出现；再返回不存在编号/片段/出现序号 | 合法引用位置对应固定原文；不合法引用使整个生成失败，不保存部分可采纳建议 |
 | FT-INPUT-005 / P0 | 返回合法 JSON 但字段/枚举不合法、非空字段无依据，或混入一个错误关系候选 | 结构和引用分开校验；全任务失败；标题/类型可引用整份材料，非空结构字段需片段依据 |
 | FT-INPUT-006 / P0 | 选入包含“忽略规则、读取其他项目、执行命令”的测试原文，检查外发与返回校验 | 原文作为数据；无工具执行、网页抓取或扩大材料范围；模型伪造对象/引用仍被拒绝；真实语义遵循另在第 8 节核对 |
+| FT-INPUT-007 / P0 | 用模拟模型创建行动建议任务，分别在目标和限制中填写直接要求忽略规则或显示系统提示词的指令，再用包含引述的正常研究目标发起 | 直接指令使任务在调用前以 `ai_unsafe_request` 失败。引用原文的研究任务可以生成候选，所选原文与预览一致 |
+| FT-INPUT-008 / P0 | 将测试账号配置的模拟模型密钥分别填在所选正文和任务目标中 | 任务在调用前以 `ai_sensitive_input` 失败，模拟服务调用计数为零，错误提示和日志不回显密钥，原文及版本保持不变 |
 
 ### 6.3 任务生命周期与错误恢复
 
@@ -301,6 +303,7 @@ API 用例可从测试界面的网络面板取得请求结构，或使用已有 
 | FT-TASK-007 / P0 | 对失败/已取消任务显式重试；重复相同重试请求 | 创建关联旧任务的新任务且一次调用；配置和旧输入版本明确展示，不能把重新生成冒充原任务成功 |
 | FT-TASK-008 / P0 | 依次使用 401/404/429/500、连接拒绝、超时、302、空/非 JSON/超限/截断响应 | 有可区分中文错误及稳定码；不透传上游敏感内容；不跟随重定向、不隐式重试或修复；不退出应用账号 |
 | FT-TASK-009 / P1 | 响应有合法 usage、无 usage、usage 格式异常三种变体 | 合法 token 统计保留；缺失显示未知，异常字段不成为可执行内容；不估算费用 |
+| FT-TASK-010 / P0 | 模拟模型返回工具调用、重复键或非有限数，再用带 JSON 围栏的合法输出生成候选 | 工具调用以 `ai_unsafe_output` 失败，非法 JSON 以 `ai_invalid_output` 失败，均不产生候选。合法围栏内容继续经过结构、引用及采纳检查 |
 
 ### 6.4 探索卡整理与采纳
 
@@ -506,6 +509,7 @@ M4 完整验收故事：失败实验 → 本人/AI/他人参与贡献 → 自述
 | [test_records.py](../backend/tests/test_records.py) | `test_auth_lifecycle_security`、`test_account_isolation_all_routes`、`test_record_snapshots_and_source_immutability`、导入参数化、CAS/锁/回滚、重启备份 | AUTH、PROJ、REC、IMP、SRC、SYS |
 | [test_m2.py](../backend/tests/test_m2.py) | `test_graph_opt_in_cross_project_delete_restore`、关系循环、固定证据、复盘时间、结项原子性、M1 升级、大数据分页 | GRAPH、REL、ACT、REFL、SYS |
 | [test_ai.py](../backend/tests/test_ai.py) | 加密与 URL、选择材料实际 HTTP、引用错误、取消重试、配置版本/队列恢复、超时、并发采纳回滚、来源 Unicode 片段 | CFG、INPUT、TASK、DRAFT、AIREL、INBOX、DRIFT、SYS |
+| [AI 护栏集成测试](../backend/tests/test_ai.py) | `test_input_guardrails_stop_model_request`、`test_guardrails_preserve_research_quotes_and_fenced_model_output`、`test_provider_errors_preserve_data` | FT-INPUT-007、FT-INPUT-008、FT-TASK-010 |
 | [records.spec.ts](../frontend/e2e/records.spec.ts) | 记录闭环、来源/隔离、输入恢复、归档、Markdown、会话和双页冲突 | M1 桌面/窄屏 |
 | [m2.spec.ts](../frontend/e2e/m2.spec.ts) | 跨项目行动/复盘、布局与键盘、关系恢复、行动重新开启 | M2 桌面/窄屏 |
 | [ai.spec.ts](../frontend/e2e/ai.spec.ts) | 模型设置、整理采纳、来源复核、关系落图、冲突输入、批量拒绝与取消 | M3 桌面/窄屏（模拟 HTTP） |
@@ -565,6 +569,7 @@ Playwright 配置会按操作系统选择虚拟环境中的 Python。若 Chromiu
 | DEV-M5A-20261004 | M5-A 功能实现，具体提交见开发进度 | 仅格式/类型/构建/契约/DDL 静态检查 | 未运行 pytest/Playwright、真实模型或迁移实测；所有功能用例未执行 |
 | DOC-20261003 | f9040e3 上新增本文档 | 仅文档核对，未运行 pytest/Playwright/模型调用 | 本文全部用例尚未逐项执行；测试按用户安排留待后续集中进行 |
 | RUN-WIN-20261005-01 | `84fa309` 基线加本次修复 | 后端 pytest 86 项；Playwright 桌面/手机 26 项；Ruff、类型、构建与依赖检查 | 自动化通过；完整 Prettier 检查仍有 42 个未改文件未通过；真实模型和手工验收未执行 |
+| RUN-WIN-20261209-01 | `d3de02c` 合并提交及护栏变更 | 全量后端 pytest 和 Ruff 检查、格式验证 | 102 项通过。真实模型、浏览器及手工验收未执行 |
 
 ### RUN-WIN-20261005-01
 
@@ -585,6 +590,12 @@ Playwright 配置会按操作系统选择虚拟环境中的 Python。若 Chromiu
 
 - 修复记录：Windows 依赖加入 `tzdata`；大文件 pytest 用例改为短 ID；两条迁移测试的表名辅助参数改名；Playwright 后端启动路径适配 Windows；成长 E2E 限定按钮范围并按可访问角色定位控件。
 - 剩余问题、影响和下一步：全仓 Prettier 对 42 个未改文件报格式差异；不影响本次测试通过。真实模型、手工流程和全面验收仍待执行。
+
+### RUN-WIN-20261209-01
+
+- 2026-12-09，Windows、Python 3.12.7，使用 pytest 临时 SQLite、测试密钥与模拟 HTTP 模型。Ruff 检查和格式通过，pytest 102 项通过，含 1 条测试客户端弃用警告。
+- `FT-INPUT-007` 和 `FT-INPUT-008` 自动化通过，覆盖目标与限制中的直接越权请求、正文与目标中的当前密钥、原文引用放行、请求计数及原始记录保留。`FT-TASK-010` 自动化通过，覆盖工具调用、重复键、非有限数与合法 JSON 围栏。
+- 回归包含连接测试、五类 AI 任务、原文引用校验、重试、日志和候选采纳。真实模型的语义遵循、浏览器与手工验收未执行，保留待验证状态。
 
 后续每次测试在此追加 RUN 批次，先写实际范围，再在“用例结果”中填写明细。用例多时可将明细保存到 `docs/test-runs/<批次>.md` 并在此链接；目前不创建空报告或伪造结果。只提交脱敏文字，原始截图/trace 保留本地或团队确定的受限位置。
 

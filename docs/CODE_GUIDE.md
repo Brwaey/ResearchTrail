@@ -68,6 +68,7 @@
 | [`backend/app/ai_materials.py`](../backend/app/ai_materials.py) | 查询候选材料、解析用户选中的字段、保持版本及片段范围，构造可预览输入。 |
 | [`backend/app/ai_commands.py`](../backend/app/ai_commands.py) | 创建、取消、重试任务以及拒绝、采纳建议；处理请求幂等与版本冲突。 |
 | [`backend/app/ai_worker.py`](../backend/app/ai_worker.py) | 异步运行队列中的任务，向兼容 Chat Completions 的接口发请求并处理超时、取消及结果。 |
+| [`backend/app/ai_guardrails.py`](../backend/app/ai_guardrails.py) | 检查任务说明和所选文本，校验模型响应是否包含工具调用，解析候选 JSON 供结构及引用校验。 |
 | [`backend/app/ai_prompts.py`](../backend/app/ai_prompts.py) | 按任务类型构造带版本的提示语和所选材料的消息。 |
 | [`backend/app/ai_data.py`](../backend/app/ai_data.py) | 投影任务及建议，验证模型返回结构和引用材料、片段与位置。 |
 | [`backend/app/ai_planning.py`](../backend/app/ai_planning.py) | 校验行动建议与周复盘输出，执行人工采纳并保存采纳来源。 |
