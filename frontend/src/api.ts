@@ -39,7 +39,9 @@ async function request(
       headers,
     });
   } catch {
-    throw new Error("连接失败，请检查后端是否运行。当前输入仍然保留。");
+    throw new Error(
+      "连接失败，请检查网络后重试。输入已保留，若仍失败，请先复制草稿再稍后重试。",
+    );
   }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));

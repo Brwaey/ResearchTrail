@@ -10,6 +10,10 @@
 
 [打开 InnoJudge 上的 ResearchTrail](https://innojudge.ecnu.edu.cn/skill/public/18085/ResearchTrail/) · [部署、备份与重启](deploy/README.md)
 
+[课程交付索引](docs/course.md) · [33 项用户测试表](https://innojudge.ecnu.edu.cn/skill/public/18085/assets/user-test.html) · [模拟答辩](https://innojudge.ecnu.edu.cn/skill/public/18085/assets/defense.html) · [讲稿与问答](docs/report.md) · [离线 PDF](汇报材料/ResearchTrail_模拟答辩.pdf)
+
+第一次体验可从科研记录的三个示例中选一个，修改后再保存。草稿可在本地隐去疑似手机号和身份证号。模型预览会提示外发范围，采纳前仍需核对原文。共用演示账号只放虚构资料，请勿保存个人密钥。
+
 首次上手从[本地安装与启动](#本地安装与启动)和[功能指南](docs/FEATURE_GUIDE.md)开始。接手开发可先看下表定位页面、接口与业务逻辑，再查[逐文件代码指南](docs/CODE_GUIDE.md)。
 
 | 核心模块 | 界面入口 | 后端入口与业务逻辑 |
@@ -285,7 +289,7 @@ JSON `format_version` 为 `yanji.business.v1`，包含 `exported_at`、`selectio
 .venv/bin/python scripts/check_m5_schema.py
 ```
 
-前端（在 `frontend/` 内执行）：
+前端（在 `frontend/` 内执行）。以下构建用于独立开发目录。线上主机请按[部署手册](docs/software/deployment.md)在临时目录构建，避免覆盖服务中的静态资源。课程结构和题号核验另见[工程检查](docs/software/code_quality.md)。
 
 ```bash
 npm run generate:api
@@ -323,7 +327,11 @@ ResearchTrail/
 ├── README.md
 ├── .env.example
 ├── .github/workflows/ci.yml # 自动执行后端检查和前端浏览器测试
-├── docs/                    # 产品说明、全局架构、开发进度
+├── docs/                    # 课程索引、需求、设计、测试与复盘
+├── code/                    # 课堂构建、验证、示例和本地识别规则
+├── tests/                   # 规则单测、课堂页面集成测试、用户测试表
+├── deploy/                  # systemd 服务与前端发布
+├── 汇报材料/                # 答辩 PDF 与历史材料
 ├── backend/
 │   ├── app/                 # API、认证、模型、事务服务与配置
 │   ├── migrations/          # Alembic 表结构版本

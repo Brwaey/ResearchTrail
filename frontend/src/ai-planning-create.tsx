@@ -1,3 +1,4 @@
+import { SendNotice } from "./ai-disclosure";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -473,6 +474,7 @@ export default function AIPlanningCreate({
       {preview && (
         <div className="ai-card">
           <h2>发送前预览</h2>
+          <SendNotice preview={preview} instructions={[goal, constraints]} />
           <p className="ai-wrap">
             模型：{config.data?.model} · {config.data?.endpoint}
           </p>

@@ -182,9 +182,16 @@ export function App() {
             </button>
           </div>
           <ErrorNotice error={logoutError} />
-          <Link to="/settings/model">模型设置</Link>
-          <Link to="/settings/export">数据导出</Link>
-          <p>每一次认真思考，都有迹可循。</p>
+          <div className="account-links">
+            <Link to="/settings/model">模型设置</Link>
+            <Link to="/settings/export">数据导出</Link>
+          </div>
+          {me.data.user.username === "root" &&
+            import.meta.env.BASE_URL.startsWith("/skill/public/") && (
+              <div className="demo-warning">
+                共用演示账号，请勿保存真实资料或密钥。
+              </div>
+            )}
         </div>
       </aside>
       <main className="main-content">

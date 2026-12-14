@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <title>ResearchTrail · 交叉用户测试</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+      color: #163c35;
+      background: #f2f5ef;
+      margin: 0;
+    }
+    main {
+      margin: auto;
+      padding: 32px 18px 60px;
+      max-width: 990px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-size: clamp(25px, 5vw, 40px);
+      letter-spacing: -1px;
+    }
+    b,
+    small {
+      color: #34645d;
+    }
+    small {
+      font-size: 14px;
+    }
+    header,
+    article,
+    footer {
+      background: white;
+      border: 1px solid #d2dfd7;
+      border-radius: 14px;
+      padding: clamp(16px, 3vw, 30px);
+      margin: 14px 0;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input,
+    select,
+    textarea,
+    button {
+      min-width: 0;
+      max-width: 100%;
+      font: inherit;
+      border: 1px solid #9eb7aa;
+      border-radius: 7px;
+      padding: 9px;
+      background: white;
+      color: inherit;
+    }
+    input,
+    textarea,
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 400;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+    button {
+      cursor: pointer;
+      padding: 8px 15px;
+      font-size: 15px;
+    }
+    button:hover {
+      border-color: #145744;
+      background: #f0f6ef;
+    }
+    button[aria-pressed="true"],
+    .primary,
+    .primary:hover {
+      background: #145744;
+      color: white;
+    }
+    :focus-visible {
+      outline: 3px solid #bf6316;
+      outline-offset: 3px;
+    }
+    nav,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    nav {
+      padding: 12px 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+      gap: 14px;
+      margin-top: 15px;
+    }
+    article h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    article h2 span {
+      color: #176450;
+      background: #e7f3eb;
+      border-radius: 5px;
+      padding: 2px 8px;
+      margin-right: 10px;
+    }
+    progress {
+      accent-color: #176450;
+      width: 100%;
+      height: 10px;
+    }
+    output {
+      font-weight: 600;
+    }
+    #summary {
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .actions {
+      margin-top: 18px;
+    }
+    footer label {
+      margin-bottom: 12px;
+    }
+    @media print {
+      body {
+        background: white;
+      }
+      nav,
+      .actions {
+        display: none;
+      }
+      article {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <main>
+    <b>ResearchTrail　/　2026.12.24</b>
+    <h1>交叉用户测试记录</h1>
+    <p>
+      按实际体验逐项作答。每个小问都需要观察，未能验证的项目请选择“未覆盖”并写明原因。请用代号，不要填写个人信息、密码或原始研究材料。
+    </p>
+    <header>
+      <small
+        >本页不上传答案，不自动保存。离开前请下载草稿，可在本页重新导入。</small
+      >
+      <section id="meta"></section>
+      <div class="actions">
+        <button id="save">下载草稿</button><button id="open">导入草稿</button
+        ><input
+          id="file"
+          type="file"
+          accept=".json"
+          hidden
+          style="display: none"
+        /><button class="primary" id="export">导出 Markdown</button
+        ><button id="next">下一项未填</button>
+      </div>
+      <p id="message" role="status"></p>
+    </header>
+    <output id="count" aria-live="polite"></output>
+    <progress max="33" value="0" aria-label="已选结果"></progress>
+    <div id="summary"></div>
+    <nav aria-label="维度筛选"></nav>
+    <div id="items"></div>
+    <footer>
+      <h2>观察与结论</h2>
+      <p>
+        按题号写出最重要的三个问题，分别记录现象、影响及可执行的修改。若不足三个，请如实说明。
+      </p>
+      <div id="notes"></div>
+      <button class="primary" id="finish">导出 Markdown</button>
+      <button id="top">返回顶部</button>
+    </footer>
+    <small
+      >依据《智能软件工程实践》第 209
+      页所附学生版测试表整理。记录仅供本次体验分析，未填写不计为未覆盖。</small
+    >
+  </main>
+  <script>
+    const rows = __QUESTIONS__;
+    const groups = {
+      P: "产品价值",
+      I: "界面设计",
+      V: "视觉设计",
+      H: "通用可用性",
+      A: "智能体专项",
+    };
+    const states = ["未填写", "通过", "部分通过", "不通过", "未覆盖"];
+    const fields = ["实测结果", "现象与证据", "判定依据", "改进建议"];
+    const meta = [
+      "被测组代号",
+      "被测作品",
+      "测试组代号",
+      "实际日期",
+      "浏览器与设备",
+      "版本或入口",
+    ];
+    const notes = [
+      "问题一",
+      "问题二",
+      "问题三",
+      "证据登记（编号、时间、路径、现象、截图代号）",
+      "整体结论（3–5 句）",
+      "自评（最有把握、最不确定及未覆盖的原因）",
+    ];
+    const el = (s) => document.querySelector(s),
+      controls = {},
+      cards = {};
+    let dirty = false;
+    function add(tag, parent, text = "") {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function field(parent, key, label, tag = "textarea") {
+      const box = add("label", parent, label),
+        input = add(tag, box);
+      controls[key] = input;
+      input.id = key;
+      input.autocomplete = "off";
+      if (tag === "select") states.forEach((s) => add("option", input, s));
+      else input.maxLength = 5000;
+      return input;
+    }
+    meta.forEach((s, i) => field(el("#meta"), "m" + i, s, "input"));
+    controls.m1.value = "ResearchTrail";
+    controls.m3.type = "date";
+    notes.forEach((s, i) => field(el("#notes"), "n" + i, s));
+    for (const [id, q, goal] of rows) {
+      const card = (cards[id] = add("article", el("#items"))),
+        heading = add("h2", card);
+      add("span", heading, id);
+      heading.append(q);
+      add("small", card, groups[id[0]] + "　/　" + goal);
+      field(card, id, fields[0], "select");
+      const grid = add("section", card);
+      fields.slice(1).forEach((s, i) => field(grid, id + "_" + i, s));
+    }
+    function filter(key) {
+      for (const [id, card] of Object.entries(cards))
+        card.hidden = key !== "" && id[0] !== key;
+      for (const btn of document.querySelectorAll("nav button"))
+        btn.setAttribute("aria-pressed", String(btn.dataset.key === key));
+    }
+    for (const [key, name] of Object.entries({ "": "全部", ...groups })) {
+      const btn = add("button", el("nav"), name);
+      btn.dataset.key = key;
+      btn.onclick = () => filter(key);
+    }
+    function totals(group = "") {
+      return states.map(
+        (s) =>
+          rows.filter(
+            ([id]) => id.startsWith(group) && controls[id].value === s,
+          ).length,
+      );
+    }
+    function refresh() {
+      const n = totals(),
+        num = rows.length - n[0];
+      el("progress").value = num;
+      el("#count").textContent = "已选结果 " + num + " / " + rows.length;
+      el("#summary").textContent = states
+        .map((s, i) => s + " " + n[i])
+        .join("　·　");
+    }
+    filter("");
+    refresh();
+    document.addEventListener("input", (e) => {
+      if (e.target.id in controls) {
+        dirty = true;
+        refresh();
+      }
+    });
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+    const msg = (s) => (el("#message").textContent = s);
+    el("#next").onclick = () => {
+      const row = rows.find(([id]) => controls[id].value === states[0]);
+      if (!row) return msg("已选择全部结果，请检查证据、依据和建议。");
+      filter("");
+      controls[row[0]].focus();
+      cards[row[0]].scrollIntoView({ block: "center" });
+    };
+    el("#top").onclick = () => window.scrollTo(0, 0);
+    function download(name, data, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    el("#save").onclick = () => {
+      const data = Object.fromEntries(
+        Object.entries(controls).map(([k, c]) => [k, c.value]),
+      );
+      download(
+        "ResearchTrail-test-draft.json",
+        JSON.stringify({ version: 1, data }),
+        "application/json",
+      );
+      dirty = false;
+      msg("草稿已生成，请妥善保存下载文件。");
+    };
+    el("#open").onclick = () => el("#file").click();
+    el("#file").onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        if (file.size > 5000000) throw Error();
+        const { version, data } = JSON.parse(await file.text());
+        if (
+          version !== 1 ||
+          !Object.entries(controls).every(
+            ([k, c]) =>
+              typeof data[k] === "string" &&
+              data[k].length <= 5000 &&
+              (c.tagName !== "SELECT" || states.includes(data[k])),
+          )
+        )
+          throw Error();
+        if (dirty && !confirm("导入将替换当前未保存的填写内容，继续吗？"))
+          return;
+        for (const [key, input] of Object.entries(controls))
+          input.value = data[key];
+        dirty = false;
+        filter("");
+        refresh();
+        msg("草稿已导入。");
+      } catch {
+        msg("无法导入。请使用本页下载的完整 JSON 草稿。当前内容已保留。");
+      }
+    };
+    function safe(s) {
+      return s
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\\", "\\\\")
+        .replaceAll("|", "\\|")
+        .replaceAll("[", "\\[")
+        .replace(/\r?\n/g, "<br>");
+    }
+    function exportSheet() {
+      const text = (k) => safe(controls[k].value.trim());
+      let out = [
+        "# 交叉用户测试记录",
+        "",
+        ...meta.map((s, i) => "- " + s + "　" + text("m" + i)),
+        "",
+        "| 维度 | " + states.join(" | ") + " |",
+        "|---|---|---|---|---|---|",
+      ];
+      for (const [key, name] of Object.entries({ ...groups, "": "合计" }))
+        out.push("| " + name + " | " + totals(key).join(" | ") + " |");
+      out.push(
+        "",
+        "| 编号 | 问题 | 考察目标 | " + fields.join(" | ") + " |",
+        "|---|---|---|---|---|---|---|",
+      );
+      for (const [id, q, goal] of rows)
+        out.push(
+          "| " +
+            [
+              id,
+              safe(q),
+              safe(goal),
+              text(id),
+              ...[0, 1, 2].map((i) => text(id + "_" + i)),
+            ].join(" | ") +
+            " |",
+        );
+      notes.forEach((s, i) => out.push("", "## " + s, "", text("n" + i)));
+      const gaps = rows
+        .filter(
+          ([id]) =>
+            controls[id].value === states[0] ||
+            [0, 1, 2].some((i) => !text(id + "_" + i)),
+        )
+        .map(([id]) => id);
+      const draft =
+        gaps.length ||
+        [...meta.map((_, i) => "m" + i), ...notes.map((_, i) => "n" + i)].some(
+          (k) => !text(k),
+        );
+      if (draft)
+        out.splice(
+          1,
+          0,
+          "",
+          "> 草稿 · 请核对基本信息、结论与未填项目。" + gaps.join("、"),
+        );
+      download(
+        "ResearchTrail_demo_user_test" + (draft ? "-draft" : "") + ".md",
+        out.join("\n") + "\n",
+        "text/markdown;charset=utf-8",
+      );
+      msg(
+        draft
+          ? "导出的是草稿，尚有项目、证据或结论未填写。"
+          : "已生成记录。请在提交前复核证据。",
+      );
+    }
+    el("#export").onclick = el("#finish").onclick = exportSheet;
+  </script>
+</html>

@@ -234,3 +234,40 @@ test("失败与冲突保留输入、批量拒绝及取消", async ({ page }, inf
     fullPage: true,
   });
 });
+
+test("任务加载失败可恢复，慢响应和策略拦截可区分", async ({ page }) => {
+  await setup(page);
+  const id = randomUUID();
+  let state: "offline" | "running" | "failed" = "offline";
+  await page.route("**/api/v1/ai/tasks/" + id, async (route) => {
+    if (state === "offline") return route.abort();
+    await route.fulfill({
+      json: {
+        id,
+        kind: "record_draft",
+        status: state,
+        created_at: new Date().toISOString(),
+        suggestion_ids: [],
+        inputs: { objects: [], materials: [] },
+        ...(state === "failed" && {
+          error_code: "ai_unsafe_output",
+          error_message: "模拟输出未通过检查",
+        }),
+      },
+    });
+  });
+  await page.goto("/records/ai?task=" + id);
+  const retry = page.getByRole("button", { name: "重试加载任务" });
+  await expect(retry).toBeVisible();
+  state = "running";
+  await retry.click();
+  await expect(page.getByText(/正在等待模型返回/)).toBeVisible();
+  await expect(page.getByText(/仍在处理，可取消任务/)).toBeVisible({
+    timeout: 9000,
+  });
+  state = "failed";
+  await expect(page.getByRole("alert")).toContainText(
+    /已拦截.*模拟输出未通过检查/,
+  );
+  await expect(page.getByText(/仍在处理，可取消任务/)).toHaveCount(0);
+});

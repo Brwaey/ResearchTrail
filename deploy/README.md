@@ -4,6 +4,8 @@
 
 服务使用当前用户的 systemd，工作目录为 `~/ResearchTrail`。页面地址以 `/skill/public/18085/ResearchTrail/` 开头，旧页面地址会自动跳转并保留查询参数。API、静态文件和 Cookie 仍使用 `/skill/public/18085/` 前缀。现有 Nginx 去掉数字端口前缀后转发到 `127.0.0.1:18085`。无需单独运行 Vite 或修改共享 Nginx。此实例开放账号注册，未配置共享模型凭据。模型由用户配置，只允许连接公网 HTTPS 端点。同一域名下的其他应用共享浏览器来源，路径限定 Cookie 不能提供独立域名的安全隔离。
 
+[完整部署手册、发布检查单和回退步骤](../docs/software/deployment.md)
+
 ## 检查和维护
 
 ```bash
@@ -34,10 +36,9 @@ export PATH="$PWD/frontend/.cache/node24/bin:$PATH"
 test -x backend/.venv/bin/python || uv venv --python 3.12 backend/.venv
 uv pip install --python backend/.venv/bin/python -r backend/requirements.txt
 npm --prefix frontend ci --no-audit --no-fund
-npm --prefix frontend run build -- --base=/skill/public/18085/ --outDir=.cache/release
-mkdir -p frontend/dist/assets
-cp -a frontend/.cache/release/assets/. frontend/dist/assets/
-mv frontend/.cache/release/index.html frontend/dist/index.html
+# 新主机运行一次。已有 Chromium 时也可以设置 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+(cd frontend && npm exec -- playwright install chromium)
+bash deploy/publish_frontend.sh
 install -Dm644 deploy/researchtrail.service ~/.config/systemd/user/researchtrail.service
 systemctl --user daemon-reload
 systemctl --user enable researchtrail
@@ -45,4 +46,4 @@ systemctl --user restart researchtrail
 curl -fsS --retry 12 --retry-delay 1 --retry-connrefused https://innojudge.ecnu.edu.cn/skill/public/18085/api/v1/health/ready
 ```
 
-直接运行默认的 `npm run build` 会覆盖在线目录，缺少子路径前缀。若更换端口，同步修改服务文件、构建参数和检查地址。部署回归可在 `backend` 中运行 `.venv/bin/python -m pytest -q tests/test_public.py`，它使用临时数据库。
+发布后运行 `python3 code/backend/check_deployment.py` 检查 HTTPS 页面、静态资源和 API。直接运行默认的 `npm run build` 会覆盖在线目录，缺少子路径前缀。若更换端口，同步修改服务文件、构建参数和检查地址。部署回归可在 `backend` 中运行 `.venv/bin/python -m pytest -q tests/test_public.py`，它使用临时数据库。

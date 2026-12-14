@@ -44,16 +44,16 @@ export function Login() {
           <strong>ResearchTrail</strong>
         </div>
         <div>
-          <p className="eyebrow">留住探索中的每一步</p>
+          <p className="eyebrow">研究生的个人科研工作台</p>
           <h1>
-            让思考有迹可循，
+            记录实验与阅读，
             <br />
-            让成长被自己看见。
+            用证据规划下一步。
           </h1>
           <p>
-            记录一次尝试，保留一个判断。
+            把研究问题、原始材料和每次尝试连成一张研究地图。
             <br />
-            从零散的研究日常，慢慢长出自己的脉络。
+            AI 可根据所选材料整理草稿，结论和贡献由你核对。
           </p>
         </div>
         <div className="auth-foot">
@@ -123,9 +123,16 @@ export function Login() {
             {register ? "登录" : "创建账号"}
           </button>
         </p>
-        <p className="privacy-note">
-          记录保存在当前服务的本地数据库中，仅对你的账号可见。
-        </p>
+        <details className="privacy-note">
+          <summary>隐私、保存期限与 AI 使用范围</summary>
+          <p>
+            记录按账号保存在服务器。删除后可恢复，历史版本没有自动清除期限。共用账号的人可以查看和修改同一份数据，请勿在演示账号填写真实资料或密钥。
+          </p>
+          <p>
+            手动记录无需模型。发起 AI
+            任务时，所选内容及任务说明会发送给你配置的模型服务，保留期限由服务商决定。研迹不代查论文，也不核实实验真伪。需要清理数据时请联系部署方。
+          </p>
+        </details>
       </section>
     </main>
   );

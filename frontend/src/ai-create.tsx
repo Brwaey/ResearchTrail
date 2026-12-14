@@ -1,3 +1,4 @@
+import { SendNotice } from "./ai-disclosure";
 import { useQuery } from "@tanstack/react-query";
 import AIPlanningCreate from "./ai-planning-create";
 import { useEffect, useRef, useState } from "react";
@@ -342,6 +343,7 @@ function LegacyAICreate() {
       {preview && (
         <div className="ai-card">
           <h2>发送前预览</h2>
+          <SendNotice preview={preview} />
           <p className="ai-wrap">
             模型：{config.data?.model || "未配置"} · 地址：
             {config.data?.endpoint || "未配置"}

@@ -37,8 +37,8 @@ jobs:
           python -m pip check
       - name: Check Python lint and formatting
         run: |
-          python -m ruff check app scripts tests migrations run.py
-          python -m ruff format --check app scripts tests migrations run.py
+          python -m ruff check app scripts tests migrations run.py serve_public.py ../code/backend
+          python -m ruff format --check app scripts tests migrations run.py serve_public.py ../code/backend
       - name: Run backend tests with temporary databases
         env:
           EDUTOY_LOG_PATH: ${{ runner.temp }}/yanji-pytest.log
@@ -76,6 +76,12 @@ jobs:
       - name: Install Chromium and system dependencies
         working-directory: frontend
         run: npm exec -- playwright install --with-deps chromium
+      - name: Check course deliverables and standalone pages
+        run: |
+          python code/backend/check_structure.py
+          python code/backend/build_course.py
+          node --test tests/unit/*.test.mjs
+          node tests/integration/course.cjs
       - name: Run desktop and mobile tests against the local mock model
         working-directory: frontend
         env:

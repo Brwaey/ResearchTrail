@@ -21,6 +21,9 @@ export default defineConfig({
   expect: { timeout: 7000 },
   use: {
     baseURL: "http://127.0.0.1:5174",
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

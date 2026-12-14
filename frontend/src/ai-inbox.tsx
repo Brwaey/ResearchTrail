@@ -1,3 +1,4 @@
+import { ShieldAlert } from "lucide-react";
 import AIContributionReview from "./ai-contribution";
 import AIPlanningReview from "./ai-planning-review";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -259,6 +260,21 @@ function Materials({ task }: { task: AITask }) {
     </details>
   );
 }
+function TaskWait() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div role="status" className="notice">
+      {slow
+        ? "仍在处理，可取消任务或稍后从 AI 收件箱查看。"
+        : "正在等待模型返回结果…"}
+    </div>
+  );
+}
+
 function TaskDetail({
   id,
   onSuggestion,
@@ -313,11 +329,19 @@ function TaskDetail({
   if (!task.data)
     return (
       <>
-        <Loading />
+        {task.isPending && <Loading />}
         <ErrorNotice error={task.error} />
+        {task.isError && (
+          <button onClick={() => void task.refetch()}>重试加载任务</button>
+        )}
       </>
     );
   const t = task.data;
+  const blocked = [
+    "ai_sensitive_input",
+    "ai_unsafe_request",
+    "ai_unsafe_output",
+  ].includes(t.error_code ?? "");
   return (
     <article className="ai-card">
       <h2>
@@ -330,8 +354,14 @@ function TaskDetail({
         创建于 {time(t.created_at)} · 用量：
         {t.usage ? JSON.stringify(t.usage) : "未知"}
       </p>
+      {isActive(t) && <TaskWait key={id} />}
       {t.error_message && (
-        <div className="error" role="alert">
+        <div className={blocked ? "notice" : "error"} role="alert">
+          {blocked && (
+            <strong>
+              <ShieldAlert size={16} aria-hidden="true" /> 已拦截　
+            </strong>
+          )}
           {t.error_message}
         </div>
       )}

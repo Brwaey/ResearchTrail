@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ResearchTrail · 模拟答辩</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #112f2d;
+      color: #183e37;
+      font:
+        clamp(15px, 1.6vw, 28px)/1.58 system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    main {
+      max-width: 1600px;
+      margin: auto;
+    }
+    section {
+      background: #f6f5ec;
+      min-height: calc(100dvh - 62px);
+      padding: 5vh 7vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3.5vh;
+      position: relative;
+    }
+    section[hidden] {
+      display: none;
+    }
+    section:first-child,
+    section:last-child {
+      background: #124e43;
+      color: #f4f3df;
+    }
+    header {
+      font-size: 0.78em;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 0.8em;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(40px, 8vw, 132px);
+      letter-spacing: -0.055em;
+      line-height: 1.08;
+    }
+    h2 {
+      font-size: clamp(27px, 3.65vw, 68px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+    h3 {
+      font-size: 1.23em;
+      margin-bottom: 0.4em;
+    }
+    p {
+      max-width: 48em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2em;
+    }
+    .grid > div {
+      background: #e4ece1;
+      padding: 1.3em;
+      border-radius: 0.55em;
+      border-top: 4px solid #49816b;
+    }
+    .grid > div:last-child {
+      background: #f5e6c8;
+      border-color: #b47432;
+    }
+    b {
+      color: #994a1f;
+    }
+    small {
+      font-size: 0.79em;
+    }
+    .flow {
+      display: flex;
+      gap: 0.6em;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .flow span {
+      padding: 0.7em 1.2em;
+      border: 1px solid;
+      border-radius: 3em;
+      min-width: 5em;
+      text-align: center;
+    }
+    .chart {
+      display: grid;
+      gap: 0.6em;
+      grid-template-columns: 6em 1fr;
+      align-items: center;
+    }
+    .bar {
+      background: #dfe6db;
+      border-radius: 0.32em;
+      overflow: hidden;
+    }
+    .bar strong {
+      display: block;
+      padding: 0.4em 0.8em;
+      color: white;
+      background: #196154;
+    }
+    .bar.alt strong {
+      background: #915322;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.3em;
+      height: 62px;
+      font-size: 15px;
+      color: #fff;
+    }
+    button {
+      font: inherit;
+      padding: 0.38em 1em;
+      background: none;
+      border: 1px solid #94b2a5;
+      border-radius: 7px;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    a {
+      color: inherit;
+    }
+    @media (max-width: 740px) {
+      section {
+        padding: 25px 5vw;
+        gap: 22px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .grid > div {
+        padding: 0.8em;
+      }
+      header {
+        letter-spacing: 0;
+      }
+      .chart {
+        grid-template-columns: 5em 1fr;
+      }
+      footer {
+        gap: 0.6em;
+      }
+    }
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    @media print {
+      section,
+      section[hidden] {
+        display: flex;
+        min-height: 100vh;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      section:last-child {
+        break-after: auto;
+      }
+      footer {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <section>
+      <header>
+        <span>智能软件工程实践　/　作品答辩</span><span>01　·　问题</span>
+      </header>
+      <h1>ResearchTrail</h1>
+      <h2>三周前，为什么放弃那条研究路线？</h2>
+      <p>
+        给研究生的科研记录工具。把观察、原始证据、个人判断和下一步行动放在一起，组会前能说清楚当时的选择。
+      </p>
+      <div class="flow">
+        <span>记录</span>→<span>证据</span>→<span>判断</span>→<span>行动</span>
+      </div>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　使用场景</span><span>02　·　虚构实验</span>
+      </header>
+      <h2>找到了论文，回答就一定可靠吗？</h2>
+      <p>
+        固定 30 道题，每题检索 5 段。只改切分长度，比较证据命中数和完整支持数。
+      </p>
+      <div class="chart">
+        <span>短段命中</span>
+        <div class="bar"><strong style="width: 70%">21 / 30</strong></div>
+        <span>长段命中</span>
+        <div class="bar"><strong style="width: 80%">24 / 30</strong></div>
+        <span>短段支持</span>
+        <div class="bar alt"><strong style="width: 60%">18 / 30</strong></div>
+        <span>长段支持</span>
+        <div class="bar alt">
+          <strong style="width: 63.333%">19 / 30</strong>
+        </div>
+      </div>
+      <p>
+        <b>多命中 3 题，完整支持只多 1 题。</b>
+        这些是产品演示数据，不能据此判断哪种方法更优。
+      </p>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　设计选择</span><span>03　·　证据与版本</span>
+      </header>
+      <h2>把一次错例变成可复核的研究问题</h2>
+      <div class="grid">
+        <div>
+          <h3>01　记录原文</h3>
+          表格单元格写着 3.4，表头标注“千人”。单独检索这一行，单位丢失了。
+        </div>
+        <div>
+          <h3>02　连接证据</h3>
+          研究地图将错例连到研究问题。证据指向当时的记录修订，后来修改会提示复核。
+        </div>
+        <div>
+          <h3>03　安排验证</h3>
+          为五个错例补回表头，固定检索条数，再看单位是否正确。结项必须写结果。
+        </div>
+      </div>
+      <p>记录可以只有一句话。等发现值得追踪的问题，再补关系、证据和行动。</p>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　人机协作</span><span>04　·　谁做判断</span>
+      </header>
+      <h2>AI 提交草稿，研究者决定采纳什么</h2>
+      <div class="flow">
+        <span>选择字段</span
+        >→<span>预览原文</span>→<span>模型整理</span>→<span>引用校验</span>→<span
+          >人工核对</span
+        >
+      </div>
+      <div class="grid">
+        <div>
+          <h3>发生了什么</h3>
+          固定材料版本，对照材料编号、引用原文及出现次序。拒绝无效结构和工具调用。
+        </div>
+        <div>
+          <h3>谁做了什么</h3>
+          本人选择、模型帮助和他人支持分别填写。没有材料时标为自述，不推算贡献占比。
+        </div>
+        <div>
+          <h3>仍需核实什么</h3>
+          引用能定位只证明文字出现过。是否断章取义、是否能推导出结论，由用户复核。
+        </div>
+      </div>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　工程实现</span><span>05　·　系统边界</span>
+      </header>
+      <h2>一次编辑如何避免覆盖另一台设备？</h2>
+      <div class="flow">
+        <span>React / Vite</span>→<span>HTTPS · Nginx</span
+        >→<span>FastAPI</span>→<span>SQLite</span>
+      </div>
+      <div class="grid">
+        <div>
+          <h3>读到 v1</h3>
+          两台设备打开同一条记录。账号会话决定可访问的数据，写请求还校验来源和防伪令牌。
+        </div>
+        <div>
+          <h3>第一次保存</h3>
+          在事务内校验版本、更新记录、保存修订。成功后版本变为 v2。
+        </div>
+        <div>
+          <h3>第二次保存</h3>
+          旧版本提交返回冲突，保留输入。先核对新版本，再决定是否重新编辑。
+        </div>
+      </div>
+      <small
+        >单进程服务适合课程规模。后台等待模型时释放数据库事务，多实例扩容前要重做任务协调。</small
+      >
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　工程验证</span><span>06　·　验证范围</span>
+      </header>
+      <h2>哪些已经测过，哪些还需要用户回答？</h2>
+      <div class="grid">
+        <div>
+          <h3>107 项后端测试</h3>
+          隔离库检验归属、版本、事务、AI
+          候选、导出与迁移。模型调用使用测试替身。
+        </div>
+        <div>
+          <h3>两类屏幕</h3>
+          桌面与移动浏览器检查操作路径。草稿中的模拟号码可在保存前隐去，不改写历史。
+        </div>
+        <div>
+          <h3>33 项用户观察</h3>
+          计划在 12 月 24
+          日记录首次理解、操作障碍、引用核对和信任理由。尚无用户评分。
+        </div>
+      </div>
+      <p>
+        自动化能检查“有没有丢数据”，用户测试才能回答“能否独立找到证据”。真实模型的语义质量仍需单独评估。
+      </p>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　反思</span><span>07　·　改进与限制</span>
+      </header>
+      <h2>从“可以操作”到“第一次就知道怎么做”</h2>
+      <div class="grid">
+        <div>
+          <h3>空白页</h3>
+          三种虚构示例可直接改写。观察新用户是否能在 10 秒内找到起点。
+        </div>
+        <div>
+          <h3>发送前</h3>
+          区分专业判断、疑似号码和一般提示。提示依赖规则，仍可能漏检或误报。
+        </div>
+        <div>
+          <h3>失败时</h3>
+          区分模型拦截和网络失败，保留草稿，任务等待期间能取消。取消不保证上游停止计费。
+        </div>
+      </div>
+      <p>
+        下一轮优先复测没有人指路时的首次保存、30
+        秒内核对依据，以及手机上的键盘与导航。
+      </p>
+    </section>
+    <section>
+      <header>
+        <span>ResearchTrail　 /　现场演示</span><span>08　·　进入作品</span>
+      </header>
+      <h2>回到那次实验，<br />下一轮只改变一个条件。</h2>
+      <p>
+        从“错例
+        07”找到缺失的单位，沿研究地图打开补表头的方向，再检查下一步行动与完成标准。
+      </p>
+      <div class="flow">
+        <span>原始记录</span>→<span>研究地图</span>→<span>下一步</span>
+      </div>
+      <a
+        href="https://innojudge.ecnu.edu.cn/skill/public/18085/ResearchTrail/"
+        target="_blank"
+        rel="noopener"
+        >打开 ResearchTrail ↗</a
+      >
+    </section>
+  </main>
+  <footer>
+    <button id="prev">上一页</button><span id="number" aria-live="polite"></span
+    ><button id="next">下一页</button><button onclick="print()">打印</button>
+  </footer>
+  <script>
+    const pages = [...document.querySelectorAll("section")];
+    const prev = document.getElementById("prev"),
+      next = document.getElementById("next");
+    let index = 0;
+    function show(n) {
+      index = Math.max(0, Math.min(pages.length - 1, n));
+      pages.forEach((p, i) => (p.hidden = i !== index));
+      document.getElementById("number").textContent =
+        index + 1 + " / " + pages.length;
+      prev.disabled = !index;
+      next.disabled = index === pages.length - 1;
+      window.scrollTo(0, 0);
+    }
+    prev.onclick = () => show(index - 1);
+    next.onclick = () => show(index + 1);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") show(index + 1);
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "Home") show(0);
+      if (e.key === "End") show(pages.length - 1);
+    });
+    show(0);
+  </script>
+</html>

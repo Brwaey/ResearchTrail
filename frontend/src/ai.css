@@ -160,3 +160,11 @@
 .ai-card label {
   min-width: 0;
 }
+.send-notice p {
+  line-height: 1.75;
+  font-size: 14px;
+}
+.send-notice svg {
+  vertical-align: -3px;
+  margin-right: 4px;
+}

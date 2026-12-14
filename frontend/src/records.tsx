@@ -1,3 +1,8 @@
+import { examples } from "../../code/frontend/record-examples";
+import {
+  containsIdentifier,
+  maskIdentifiers,
+} from "../../code/core_engine/privacy";
 import { PlanningLink, ExportLink } from "./ai-adoption";
 import { GrowthContext } from "./growth-shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,6 +62,7 @@ export function RecordsPage({ projects }: { projects: Project[] }) {
   const [importing, setImporting] = useState(false);
   const projectFilter = params.get("project") || "",
     selectedId = location.pathname.split("/")[2];
+  const example = examples.find((item) => item.type === params.get("example"));
   const selectedProject = projects.find((p) => p.id === projectFilter);
   const query = new URLSearchParams();
   for (const key of [
@@ -92,9 +98,7 @@ export function RecordsPage({ projects }: { projects: Project[] }) {
       <header className="page-header">
         <div>
           <div className="eyebrow">RESEARCH JOURNAL</div>
-          <h1>
-            科研记录<span className="edition">M1</span>
-          </h1>
+          <h1>科研记录</h1>
           <p>记录做过的尝试，也留住当时的判断。</p>
         </div>
         <div className="header-actions">
@@ -252,7 +256,8 @@ export function RecordsPage({ projects }: { projects: Project[] }) {
         <div className="record-content">
           {selectedId === "new" ? (
             <RecordEditor
-              key={"new-" + projectFilter}
+              key={"new-" + projectFilter + (example?.type ?? "")}
+              example={example}
               projects={projects}
               initialProject={
                 selectedProject && !selectedProject.archived
@@ -286,12 +291,23 @@ export function RecordsPage({ projects }: { projects: Project[] }) {
                 <Plus size={17} />
                 写一条记录
               </Link>
-              <div className="welcome-types">
-                <span>论文阅读</span>
-                <span>实验尝试</span>
-                <span>AI 协作</span>
-                <span>灵感疑问</span>
-              </div>
+              <section className="welcome-types" aria-label="示例草稿">
+                <strong>从示例开始 · 修改后再保存</strong>
+                {examples.map((item) => (
+                  <Link
+                    key={item.type}
+                    to={
+                      newPath +
+                      (newPath.includes("?") ? "&" : "?") +
+                      "example=" +
+                      item.type
+                    }
+                  >
+                    <span>{recordTypes[item.type]}</span>
+                    {item.title}
+                  </Link>
+                ))}
+              </section>
             </div>
           )}
         </div>
@@ -314,23 +330,27 @@ export function RecordsPage({ projects }: { projects: Project[] }) {
 function RecordEditor({
   projects,
   initialProject,
+  example,
   record,
   onDone,
 }: {
   projects: Project[];
   initialProject?: string | null;
+  example?: (typeof examples)[number];
   record?: RecordData;
   onDone?: () => void;
 }) {
   const navigate = useNavigate(),
     client = useQueryClient();
-  const [title, setTitle] = useState(record?.title || ""),
-    [body, setBody] = useState(record?.body || "");
+  const [title, setTitle] = useState<string>(
+      record?.title ?? example?.title ?? "",
+    ),
+    [body, setBody] = useState<string>(record?.body ?? example?.body ?? "");
   const [project, setProject] = useState(
       record?.project_id || initialProject || "",
     ),
     [type, setType] = useState<RecordData["record_type"]>(
-      record?.record_type || "note",
+      record?.record_type ?? example?.type ?? "note",
     );
   const [work, setWork] = useState<RecordData["work_status"]>(
       record?.work_status || "in_progress",
@@ -352,6 +372,23 @@ function RecordEditor({
     action();
     setDirty(true);
     setError(null);
+  }
+  const hasIdentifier = [title, body, ...Object.values(fields)].some(
+    containsIdentifier,
+  );
+  function maskDraft() {
+    change(() => {
+      setTitle(maskIdentifiers(title));
+      setBody(maskIdentifiers(body));
+      setFields(
+        Object.fromEntries(
+          Object.entries(fields).map(([key, value]) => [
+            key,
+            maskIdentifiers(value),
+          ]),
+        ) as Fields,
+      );
+    });
   }
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -401,7 +438,11 @@ function RecordEditor({
     <form className="editor" onSubmit={save} data-dirty={dirty}>
       <div className="detail-heading">
         <span className="eyebrow">
-          {record ? "继续整理这次探索" : "新的一次记录"}
+          {record
+            ? "继续整理这次探索"
+            : example
+              ? "虚构示例 · 尚未保存"
+              : "新的一次记录"}
         </span>
         <button type="button" className="text-button" onClick={cancel}>
           <ArrowLeft size={15} />
@@ -498,6 +539,15 @@ function RecordEditor({
           />
         </label>
       ))}
+      {hasIdentifier && (
+        <div className="notice" role="status">
+          <strong>隐私提醒</strong>
+          　当前草稿可能含手机号或身份证号。仅处理标题、正文和整理字段，原始材料与历史版本不会改变。
+          <button type="button" onClick={maskDraft}>
+            一键隐去号码
+          </button>
+        </div>
+      )}
       <ErrorNotice error={error} />
       {error instanceof ApiError && error.code === "version_conflict" && (
         <button

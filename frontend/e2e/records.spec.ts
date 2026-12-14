@@ -247,3 +247,46 @@ test("会话过期重新登录保留草稿，多窗口冲突不覆盖", async ({
   );
   await other.close();
 });
+
+test("首次探索、示例和草稿隐私保护", async ({ page }, info) => {
+  if (info.project.name === "mobile")
+    await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/login");
+  await page.getByText("隐私、保存期限与 AI 使用范围").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/没有自动清除期限/)).toBeVisible();
+  await register(page);
+  await expect(page.locator(".welcome-types a")).toHaveCount(3);
+  await page.getByRole("link", { name: /为什么两次实验/ }).click();
+  await expect(
+    page.getByRole("combobox", { name: "记录类型", exact: true }),
+  ).toHaveValue("experiment");
+  await expect(page.getByLabel("记录正文")).toHaveValue(/21 道题/);
+  await expect(page.getByText("虚构示例 · 尚未保存")).toBeVisible();
+  await expect(page.locator(".list-caption")).toContainText("0 条");
+  await page.getByLabel("记录正文").fill("虚构样例 13800000000");
+  await page
+    .getByRole("textbox", { name: "我的判断", exact: true })
+    .fill("编号 99000020000101000X");
+  await page.getByRole("button", { name: "一键隐去号码" }).click();
+  await expect(page.getByLabel("记录正文")).toHaveValue("虚构样例 〔已隐去〕");
+  await expect(
+    page.getByRole("textbox", { name: "我的判断", exact: true }),
+  ).toHaveValue("编号 〔已隐去〕");
+  const request = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().endsWith("/api/v1/records"),
+  );
+  await page.getByRole("button", { name: "保存记录", exact: true }).click();
+  expect((await request).postData()).not.toMatch(
+    /13800000000|99000020000101000X/,
+  );
+  await expect(page.locator(".record-item")).toHaveCount(1);
+  await expect(page.locator(".detail > .markdown")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".markdown").first()).toContainText("〔已隐去〕");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+});

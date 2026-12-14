@@ -571,3 +571,27 @@ summary {
     padding: 12px;
   }
 }
+
+/* Long record titles must wrap inside the material picker on narrow screens. */
+.picker-results {
+  grid-template-columns: minmax(0, 1fr);
+}
+.picker-results > button {
+  display: flex;
+  text-align: left;
+  white-space: normal;
+  min-width: 0;
+}
+.picker-results > button > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.picker-results small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.picker-results > button > span:last-child {
+  flex: none;
+}
