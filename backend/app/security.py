@@ -24,7 +24,7 @@ class Problem(Exception):
 def db_session(request: Request):
     with request.app.state.sessions() as session:
         if request.method not in ("GET", "HEAD", "OPTIONS"):
-            read_export = request.url.path in (
+            read_export = request.scope["route"].path in (
                 "/api/v1/exports/preview",
                 "/api/v1/exports/download",
             )
@@ -57,7 +57,11 @@ def current_user(request: Request, db: Annotated[Session, Depends(db_session)]) 
     return Identity(user, session)
 
 
-def issue_session(db: Session, user: User, response: Response, secure: bool) -> LoginSession:
+def cookie_path(request: Request) -> str:
+    return request.scope.get("root_path", "").rstrip("/") + "/"
+
+
+def issue_session(db: Session, user: User, response: Response, request: Request) -> LoginSession:
     token = secrets.token_urlsafe(32)
     session = LoginSession(
         token_hash=token_hash(token),
@@ -72,7 +76,7 @@ def issue_session(db: Session, user: User, response: Response, secure: bool) -> 
         max_age=7 * 86400,
         httponly=True,
         samesite="lax",
-        secure=secure,
-        path="/",
+        secure=request.app.state.settings.secure_cookie,
+        path=cookie_path(request),
     )
     return session

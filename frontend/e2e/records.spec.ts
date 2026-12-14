@@ -123,7 +123,7 @@ test("记录闭环、来源修订、账号隔离和会话持久化", async ({
   await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel("用户名", { exact: true }).fill(username);
   await page.getByLabel("密码", { exact: true }).fill("research-12345");
-  await page.getByRole("button", { name: "进入研迹" }).click();
+  await page.getByRole("button", { name: "进入 ResearchTrail" }).click();
   await expect(page.locator(".record-list .record-item")).toHaveCount(1);
 });
 

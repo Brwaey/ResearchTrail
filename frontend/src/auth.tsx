@@ -29,7 +29,7 @@ export function Login() {
       client.clear();
       setCsrf(auth.csrf_token);
       client.setQueryData(["me"], auth);
-      navigate("/records");
+      navigate("/", { replace: true });
     } catch (e) {
       setError(e);
     } finally {
@@ -41,8 +41,7 @@ export function Login() {
       <section className="auth-intro">
         <div className="brand">
           <Sprout />
-          <strong>研迹</strong>
-          <span>YANJI</span>
+          <strong>ResearchTrail</strong>
         </div>
         <div>
           <p className="eyebrow">留住探索中的每一步</p>
@@ -64,7 +63,7 @@ export function Login() {
       </section>
       <section className="auth-form">
         <span className="small-label">你的个人科研空间</span>
-        <h2>{register ? "开始记录你的研迹" : "欢迎回来"}</h2>
+        <h2>{register ? "创建 ResearchTrail 账号" : "欢迎回来"}</h2>
         <p className="muted">
           {register
             ? "创建独立账号，保存自己的研究记录。"
@@ -108,7 +107,7 @@ export function Login() {
           </label>
           <ErrorNotice error={error} />
           <button className="primary full" disabled={busy}>
-            {busy ? "请稍候…" : register ? "创建账号" : "进入研迹"}
+            {busy ? "请稍候…" : register ? "创建账号" : "进入 ResearchTrail"}
             <ArrowUpRight size={18} />
           </button>
         </form>

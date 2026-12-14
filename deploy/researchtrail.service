@@ -1,0 +1,17 @@
+[Unit]
+Description=ResearchTrail (研迹) web and API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ResearchTrail
+Environment=EDUTOY_PORT=18085
+Environment=EDUTOY_ORIGINS=https://innojudge.ecnu.edu.cn
+ExecStart=%h/ResearchTrail/backend/.venv/bin/python %h/ResearchTrail/backend/serve_public.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

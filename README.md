@@ -8,6 +8,8 @@
 
 > 当前实现范围为 M1–M5-A，包括 AI 行动建议、周复盘辅助整理和 JSON/Markdown 业务导出。开发与验收状态见[开发进度](docs/DEVELOPMENT_PROGRESS.md)，每批实测及环境见[功能测试文档](docs/FUNCTIONAL_TESTS.md)。默认使用本地 SQLite，无需 Docker 或数据库服务器。
 
+[打开 InnoJudge 上的 ResearchTrail](https://innojudge.ecnu.edu.cn/skill/public/18085/ResearchTrail/) · [部署、备份与重启](deploy/README.md)
+
 首次上手从[本地安装与启动](#本地安装与启动)和[功能指南](docs/FEATURE_GUIDE.md)开始。接手开发可先看下表定位页面、接口与业务逻辑，再查[逐文件代码指南](docs/CODE_GUIDE.md)。
 
 | 核心模块 | 界面入口 | 后端入口与业务逻辑 |
@@ -151,7 +153,7 @@ $env:EDUTOY_API_TARGET = 'http://127.0.0.1:8002'
 npm.cmd --prefix frontend run dev -- --strictPort
 ```
 
-修改前端地址或端口时也要更新后端 `EDUTOY_ORIGINS`。默认仅供本机运行；生产托管与公网部署属于后续交付工作。
+修改前端地址或端口时也要更新后端 `EDUTOY_ORIGINS`。以上命令用于本机开发。HTTPS 子路径托管见[部署说明](deploy/README.md)。
 
 ### 查看运行日志
 

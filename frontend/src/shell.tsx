@@ -109,10 +109,9 @@ export function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/records">
+        <Link className="brand" to="/">
           <Sprout size={26} />
-          <strong>研迹</strong>
-          <span>YANJI</span>
+          <strong>ResearchTrail</strong>
         </Link>
         <div className="workspace-label">个人科研空间</div>
         <nav aria-label="主导航">

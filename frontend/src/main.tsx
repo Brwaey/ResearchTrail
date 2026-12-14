@@ -15,10 +15,17 @@ const client = new QueryClient({
     mutations: { retry: false },
   },
 });
-const router = createBrowserRouter([
-  { path: "/login", element: <Login /> },
-  { path: "*", element: <App /> },
-]);
+const router = createBrowserRouter(
+  [
+    { path: "/login", element: <Login /> },
+    { path: "*", element: <App /> },
+  ],
+  {
+    basename: import.meta.env.BASE_URL.startsWith("/skill/public/")
+      ? import.meta.env.BASE_URL + "ResearchTrail/"
+      : import.meta.env.BASE_URL,
+  },
+);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={client}>

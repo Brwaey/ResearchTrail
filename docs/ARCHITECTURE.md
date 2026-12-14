@@ -14,6 +14,8 @@
 
 React/TypeScript/Vite 前端通过同源 `/api/v1` 访问 FastAPI。SQLAlchemy 2 使用 Python sqlite3 驱动保存本地数据，Alembic 管理表结构。本地运行不依赖 Docker 或数据库服务器；手动功能不依赖模型，M3 使用用户配置的兼容模型接口。
 
+[InnoJudge 部署](../deploy/README.md)由单个 `backend/serve_public.py` 进程提供前端构建文件和 API。Nginx 去除 `/skill/public/18085` 前缀，Uvicorn 通过 ASGI `root_path` 恢复外部路径。Vite 资源、API 请求和会话 Cookie 使用端口前缀。React Router 的页面在该前缀后增加 `ResearchTrail/`，旧页面链接由后端重定向并保留查询参数。服务仅监听回环地址，启用 Secure Cookie 和 HTTPS 来源校验，限制模型出站连接到公网。
+
 每个后端实例使用一个 SQLite 文件；多账号以所有者字段隔离。不同电脑独立启动时有各自的数据；共享同一后端的账号访问同一文件中各自的数据。Git 仅同步代码、迁移、契约和文档。
 
 | 模块 | 当前代码 | 职责 |

@@ -33,7 +33,7 @@ async function request(
   if (csrf) headers.set("X-CSRF-Token", csrf);
   let response: Response;
   try {
-    response = await fetch("/api/v1" + path, {
+    response = await fetch(import.meta.env.BASE_URL + "api/v1" + path, {
       ...options,
       credentials: "same-origin",
       headers,

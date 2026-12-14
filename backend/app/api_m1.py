@@ -37,6 +37,7 @@ from .security import (
     COOKIE,
     Identity,
     Problem,
+    cookie_path,
     current_user,
     db_session,
     issue_session,
@@ -71,7 +72,7 @@ def register(value: RegisterInput, request: Request, response: Response, db: Db)
     db.add(user)
     db.flush()
     revoke_previous(request, db)
-    session = issue_session(db, user, response, request.app.state.settings.secure_cookie)
+    session = issue_session(db, user, response, request)
     db.commit()
     return AuthOut(user=UserOut.model_validate(user), csrf_token=session.csrf_token)
 
@@ -82,7 +83,7 @@ def login(value: LoginInput, request: Request, response: Response, db: Db):
     if user is None or not passwords.verify(value.password, user.password_hash):
         raise Problem(401, "invalid_credentials", "用户名或密码不正确")
     revoke_previous(request, db)
-    session = issue_session(db, user, response, request.app.state.settings.secure_cookie)
+    session = issue_session(db, user, response, request)
     db.commit()
     return AuthOut(user=UserOut.model_validate(user), csrf_token=session.csrf_token)
 
@@ -98,7 +99,7 @@ def logout(request: Request, response: Response, db: Db, who: Who):
     db.commit()
     response.delete_cookie(
         COOKIE,
-        path="/",
+        path=cookie_path(request),
         httponly=True,
         samesite="lax",
         secure=request.app.state.settings.secure_cookie,

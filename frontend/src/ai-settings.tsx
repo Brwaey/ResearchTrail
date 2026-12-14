@@ -176,8 +176,10 @@ function ConfigForm({ initial }: { initial: AIConfig }) {
           />
         </label>
         <p className="ai-muted">
-          密钥加密保存在本机后端，保存后不能查看明文。HTTP
-          仅支持本机回环地址；其他地址使用 HTTPS。
+          密钥加密保存在服务器上，保存后不能查看明文。
+          {import.meta.env.BASE_URL.startsWith("/skill/public/")
+            ? "此部署仅支持公网 HTTPS 模型地址。"
+            : "HTTP 仅支持本机回环地址，其他地址使用 HTTPS。"}
         </p>
         {saved.has_key && !saved.key_available && (
           <div className="notice">

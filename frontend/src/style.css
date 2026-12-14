@@ -193,13 +193,10 @@ h4 {
 .brand strong {
   font-size: 23px;
   font-weight: 650;
-  letter-spacing: 2px;
+  letter-spacing: -0.5px;
 }
-.brand > span {
-  font-size: 9px;
-  letter-spacing: 2px;
-  margin-top: 6px;
-  color: #8b9c8d;
+.sidebar .brand strong {
+  font-size: 18px;
 }
 .error {
   color: #9a3d34;
@@ -1191,9 +1188,6 @@ h4 {
     margin: 0;
     padding: 0;
   }
-  .sidebar .brand > span {
-    display: none;
-  }
   .workspace-label,
   .sidebar-projects {
     display: none;
@@ -1304,7 +1298,16 @@ h4 {
     height: 21px;
   }
   .sidebar .brand strong {
-    font-size: 21px;
+    font-size: clamp(14px, 4.5vw, 18px);
+  }
+  .sidebar .brand {
+    gap: 4px;
+  }
+  .sidebar .brand svg {
+    width: 20px;
+  }
+  .sidebar nav > a {
+    padding-inline: clamp(5px, 2vw, 9px);
   }
   .page-header {
     align-items: flex-start;
